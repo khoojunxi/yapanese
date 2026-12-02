@@ -4,10 +4,11 @@ import Link from "next/link";
 import { use } from "react";
 import { browser } from "react-dom";
 import { useTrips } from "@/lib/store";
+import TodayView from "../today/TodayView";
 import TripView from "./TripView";
 
 /** A trip the user made on this device (saved in localStorage). */
-export default function StoredTrip({ id }: { id: string }) {
+export default function StoredTrip({ id, view = "plan" }: { id: string; view?: "plan" | "today" }) {
   use(browser("Trips are saved in this device's localStorage."));
   const trip = useTrips((s) => s.trips[id]);
   const save = useTrips((s) => s.save);
@@ -36,5 +37,5 @@ export default function StoredTrip({ id }: { id: string }) {
       </main>
     );
   }
-  return <TripView trip={trip} onSave={save} />;
+  return view === "today" ? <TodayView trip={trip} onSave={save} /> : <TripView trip={trip} onSave={save} />;
 }

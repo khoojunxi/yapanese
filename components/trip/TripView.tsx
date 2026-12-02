@@ -166,6 +166,12 @@ export default function TripView({ trip: original, onSave }: { trip: Trip; onSav
             </span>
           )}
         </div>
+        <Link
+          href={`/trip/${trip.id}/today`}
+          className="mt-5 inline-flex h-14 items-center gap-2 rounded-2xl bg-white px-6 text-xl font-semibold text-teal-800 shadow hover:bg-teal-50"
+        >
+          📱 Today mode
+        </Link>
       </header>
 
       <HealthPanel
