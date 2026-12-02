@@ -1,0 +1,191 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useState } from "react";
+import type { Trip } from "@/lib/types";
+import { dateRange, daySummary, shortDate, weatherAt } from "@/lib/format";
+import { travelLeg } from "@/lib/travel";
+import ActivityCard from "./ActivityCard";
+
+function MapLoading() {
+  return (
+    <div className="flex h-full w-full items-center justify-center rounded-3xl bg-teal-50 text-lg text-teal-800">
+      Loading map…
+    </div>
+  );
+}
+
+const TripMap = dynamic(() => import("./TripMap"), { ssr: false, loading: MapLoading });
+
+const PACE_LABEL = { relaxed: "Relaxed pace", normal: "Normal pace", packed: "Packed pace" };
+
+export default function TripView({ trip }: { trip: Trip }) {
+  const [dayIndex, setDayIndex] = useState(0);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [showMap, setShowMap] = useState(false);
+
+  const day = trip.days[dayIndex];
+  const summary = daySummary(trip, day.date);
+  const { prefs } = trip;
+
+  function selectFromMap(id: string) {
+    setActiveId(id);
+    document.getElementById(`act-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const map = (
+    <TripMap activities={day.activities} activeId={activeId} onSelect={selectFromMap} />
+  );
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+      {/* Top bar */}
+      <nav className="flex items-center justify-between py-4">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center pr-3 text-lg font-medium text-teal-800 hover:text-teal-950"
+        >
+          ← Home
+        </Link>
+        {trip.isDemo && (
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-base font-semibold text-amber-900">
+            Demo trip
+          </span>
+        )}
+      </nav>
+
+      {/* Trip header */}
+      <header className="rounded-3xl bg-teal-800 p-6 text-white sm:p-8">
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{prefs.destination}</h1>
+        <p className="mt-2 text-xl text-teal-50">
+          {dateRange(prefs.startDate, prefs.endDate)} · {trip.days.length} days
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2 text-base">
+          <span className="rounded-full bg-white/15 px-3 py-1">
+            👥 {prefs.travellers} {prefs.travellers === 1 ? "traveller" : "travellers"}
+          </span>
+          <span className="rounded-full bg-white/15 px-3 py-1">🐢 {PACE_LABEL[prefs.pace]}</span>
+          {prefs.diet.length > 0 && (
+            <span className="rounded-full bg-white/15 px-3 py-1">🍽️ {prefs.diet.join(", ")}</span>
+          )}
+          {trip.weather && (
+            <span className="rounded-full bg-white/15 px-3 py-1">
+              {trip.isDemo
+                ? "🌤️ Sample weather for the demo"
+                : trip.weather.source === "forecast"
+                  ? "🌤️ Weather forecast"
+                  : "🌤️ Based on last year's weather"}
+            </span>
+          )}
+        </div>
+      </header>
+
+      {/* Day tabs */}
+      <div className="sticky top-0 z-[500] -mx-4 mt-6 bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Trip days">
+          {trip.days.map((d, i) => (
+            <button
+              key={d.date}
+              role="tab"
+              aria-selected={i === dayIndex}
+              onClick={() => {
+                setDayIndex(i);
+                setActiveId(null);
+              }}
+              className={`min-h-14 shrink-0 rounded-2xl border-2 px-4 text-left transition ${
+                i === dayIndex
+                  ? "border-teal-700 bg-teal-700 text-white"
+                  : "border-teal-200 bg-white text-teal-900 hover:border-teal-500"
+              }`}
+            >
+              <span className="block text-lg font-bold leading-tight">Day {i + 1}</span>
+              <span className={`block text-sm ${i === dayIndex ? "text-teal-50" : "text-teal-900/70"}`}>
+                {shortDate(d.date)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 grid gap-6 lg:grid-cols-[3fr_2fr]">
+        {/* Timeline */}
+        <section aria-label={`Day ${dayIndex + 1} plan`}>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-3xl font-bold text-teal-950">
+                Day {dayIndex + 1}: {shortDate(day.date)}
+              </h2>
+              <p className="mt-1 text-lg text-teal-900/75">
+                {day.city} · {day.activities.length} stops
+                {summary &&
+                  ` · ${summary.icon} up to ${summary.maxTemp}°C` +
+                    (summary.rain >= 40 ? ` · rain likely around ${summary.rainAt}` : "")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowMap((v) => !v)}
+              className="inline-flex h-12 items-center rounded-2xl border-2 border-teal-700 bg-white px-5 text-lg font-semibold text-teal-800 lg:hidden"
+              aria-expanded={showMap}
+            >
+              {showMap ? "Hide map" : "🗺️ Show map"}
+            </button>
+          </div>
+
+          {showMap && (
+            <div className="mt-4 h-80 overflow-hidden rounded-3xl border border-teal-900/10 lg:hidden">{map}</div>
+          )}
+
+          <ol className="mt-5">
+            {day.activities.map((a, i) => {
+              const next = day.activities[i + 1];
+              const leg = next ? travelLeg(a.place, next.place, prefs.pace) : null;
+              return (
+                <li key={a.id}>
+                  <ActivityCard
+                    activity={a}
+                    number={i + 1}
+                    weather={weatherAt(trip, day.date, a.start)}
+                    active={a.id === activeId}
+                    onHover={setActiveId}
+                  />
+                  {leg && (
+                    <p className="my-2 ml-9 border-l-4 border-dotted border-teal-300 py-3 pl-6 text-lg text-teal-900/75">
+                      {leg.mode === "walk"
+                        ? `🚶 About ${leg.minutes} min walk`
+                        : `🚆 About ${leg.minutes} min by train or taxi`}
+                      <span className="text-base text-teal-900/50"> (estimate)</span>
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* Map (desktop) */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 h-[calc(100vh-7rem)] overflow-hidden rounded-3xl border border-teal-900/10 shadow-sm">
+            {map}
+          </div>
+        </aside>
+      </div>
+
+      {trip.isDemo && (
+        <section className="mt-12 flex flex-col items-start gap-4 rounded-3xl border border-teal-900/10 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-2xl font-semibold text-teal-950">Like what you see?</p>
+            <p className="mt-1 text-lg text-teal-900/75">Plan your own trip in a few easy steps.</p>
+          </div>
+          <Link
+            href="/plan"
+            className="inline-flex h-14 items-center rounded-2xl bg-teal-700 px-7 text-xl font-semibold text-white hover:bg-teal-800"
+          >
+            Plan a trip →
+          </Link>
+        </section>
+      )}
+    </div>
+  );
+}

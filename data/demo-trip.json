@@ -1,4 +1,1527 @@
 {
   "id": "demo",
-  "isDemo": true
+  "createdAt": "2026-12-02T08:00:00.000Z",
+  "isDemo": true,
+  "prefs": {
+    "destination": "Tokyo, Japan",
+    "startDate": "2027-04-05",
+    "endDate": "2027-04-09",
+    "travellers": 2,
+    "pace": "relaxed",
+    "maxWalkKmPerDay": 6,
+    "maxActivitiesPerDay": 4,
+    "earliestStart": "09:00",
+    "latestEnd": "21:00",
+    "middayRest": true,
+    "diet": [
+      "no beef"
+    ],
+    "interests": [
+      "temples",
+      "food",
+      "gardens",
+      "shopping"
+    ],
+    "outputLang": "en"
+  },
+  "countryCode": "JP",
+  "centre": {
+    "lat": 35.6812,
+    "lon": 139.7671
+  },
+  "days": [
+    {
+      "date": "2027-04-05",
+      "city": "Tokyo",
+      "activities": [
+        {
+          "id": "d1a1",
+          "title": "Senso-ji Temple and Nakamise Street",
+          "kind": "sight",
+          "place": {
+            "name": "Senso-ji Temple",
+            "localName": "浅草寺",
+            "localAddress": "東京都台東区浅草2-3-1",
+            "lat": 35.7148,
+            "lon": 139.7967,
+            "verified": true,
+            "openingHours": "06:00-17:00"
+          },
+          "start": "09:30",
+          "durationMin": 90,
+          "indoor": false,
+          "priority": 1,
+          "description": "Tokyo's oldest temple, reached through the red Kaminarimon gate and a street of old snack and souvenir shops.",
+          "tips": "Go early before the tour groups arrive. Shoes stay on.",
+          "planB": {
+            "rain": {
+              "id": "d1a1-rain",
+              "title": "Asakusa Culture Tourist Information Center",
+              "kind": "sight",
+              "place": {
+                "name": "Asakusa Culture Tourist Information Center",
+                "localName": "浅草文化観光センター",
+                "localAddress": "東京都台東区雷門2-18-9",
+                "lat": 35.7107,
+                "lon": 139.7966,
+                "verified": true,
+                "openingHours": "09:00-20:00"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 2,
+              "description": "Right across from the temple gate, with a free 8th-floor viewing deck over Senso-ji, all indoors."
+            }
+          }
+        },
+        {
+          "id": "d1a2",
+          "title": "Tempura lunch at Daikokuya",
+          "kind": "food",
+          "place": {
+            "name": "Daikokuya Tempura",
+            "localName": "大黒家天麩羅",
+            "localAddress": "東京都台東区浅草1-38-10",
+            "lat": 35.7123,
+            "lon": 139.7953,
+            "verified": true,
+            "openingHours": "Mo-Fr 11:00-20:30; Sa,Su 11:00-21:00"
+          },
+          "start": "11:30",
+          "durationMin": 60,
+          "indoor": true,
+          "priority": 2,
+          "description": "A family tempura house since 1887, famous for its dark, sweet tendon rice bowl.",
+          "tips": "Expect a short queue. Prawn and fish tendon is pork- and beef-free."
+        },
+        {
+          "id": "d1a3",
+          "title": "Tokyo National Museum",
+          "kind": "sight",
+          "place": {
+            "name": "Tokyo National Museum",
+            "localName": "東京国立博物館",
+            "localAddress": "東京都台東区上野公園13-9",
+            "lat": 35.7188,
+            "lon": 139.7765,
+            "verified": true,
+            "openingHours": "Tu-Su 09:30-17:00"
+          },
+          "start": "14:00",
+          "durationMin": 120,
+          "indoor": true,
+          "priority": 2,
+          "description": "Japan's largest museum: samurai armour, kimono and Buddhist statues, with short English labels.",
+          "tips": "Closed on Mondays.",
+          "planB": {
+            "closed": {
+              "id": "d1a3-closed",
+              "title": "Tokyo Skytree & Sumida Aquarium",
+              "kind": "sight",
+              "place": {
+                "name": "Tokyo Skytree & Sumida Aquarium",
+                "localName": "東京スカイツリー",
+                "localAddress": "東京都墨田区押上1-1-2",
+                "lat": 35.7101,
+                "lon": 139.8107,
+                "verified": true,
+                "openingHours": "10:00-21:00"
+              },
+              "start": "00:00",
+              "durationMin": 120,
+              "indoor": true,
+              "priority": 2,
+              "description": "Open on Mondays, about 15 minutes away by train, with a sky deck and a calm indoor aquarium."
+            },
+            "tired": {
+              "id": "d1a3-tired",
+              "title": "Coffee break by Ueno Park",
+              "kind": "rest",
+              "place": {
+                "name": "Café at Ueno Park (Starbucks Ueno Onshi Park)",
+                "localName": "スターバックス 上野恩賜公園店",
+                "localAddress": "東京都台東区上野公園8-1",
+                "lat": 35.7155,
+                "lon": 139.7737,
+                "verified": true,
+                "openingHours": "08:00-21:00"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 3,
+              "description": "A quiet café with seats inside Ueno Park. Rest your feet for an hour."
+            }
+          }
+        },
+        {
+          "id": "d1a4",
+          "title": "Evening walk around Shinobazu Pond",
+          "kind": "sight",
+          "place": {
+            "name": "Ueno Park & Shinobazu Pond",
+            "localName": "上野恩賜公園",
+            "localAddress": "東京都台東区上野公園",
+            "lat": 35.7128,
+            "lon": 139.7715,
+            "verified": true
+          },
+          "start": "16:30",
+          "durationMin": 60,
+          "indoor": false,
+          "priority": 3,
+          "description": "An easy flat loop around the lotus pond and the little Bentendo temple on its island.",
+          "planB": {
+            "rain": {
+              "id": "d1a4-rain",
+              "title": "Ecute Ueno indoor shops & cafés",
+              "kind": "shopping",
+              "place": {
+                "name": "Ueno Station Ecute (indoor shops & cafés)",
+                "localName": "エキュート上野",
+                "localAddress": "東京都台東区上野7-1-1",
+                "lat": 35.7138,
+                "lon": 139.7774,
+                "verified": true,
+                "openingHours": "08:00-22:00"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 2,
+              "description": "Indoor shops and snacks inside Ueno Station, so you stay dry on the way back."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-04-06",
+      "city": "Tokyo",
+      "activities": [
+        {
+          "id": "d2a1",
+          "title": "Meiji Jingu Shrine",
+          "kind": "sight",
+          "place": {
+            "name": "Meiji Jingu Shrine",
+            "localName": "明治神宮",
+            "localAddress": "東京都渋谷区代々木神園町1-1",
+            "lat": 35.6764,
+            "lon": 139.6993,
+            "verified": true,
+            "openingHours": "05:00-18:00"
+          },
+          "start": "09:30",
+          "durationMin": 90,
+          "indoor": false,
+          "priority": 1,
+          "description": "A peaceful shrine in a big forest, five minutes from busy Harajuku. Mostly flat gravel paths.",
+          "tips": "The walk from the gate to the shrine is about 10 minutes.",
+          "planB": {
+            "rain": {
+              "id": "d2a1-rain",
+              "title": "Meiji Jingu Museum",
+              "kind": "sight",
+              "place": {
+                "name": "Meiji Jingu Museum",
+                "localName": "明治神宮ミュージアム",
+                "localAddress": "東京都渋谷区代々木神園町1-1",
+                "lat": 35.6739,
+                "lon": 139.6995,
+                "verified": true,
+                "openingHours": "10:00-16:30"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 2,
+              "description": "The shrine's own modern museum, beside the forest path, with treasures of Emperor Meiji."
+            }
+          }
+        },
+        {
+          "id": "d2a2",
+          "title": "Gyoza lunch at Harajuku Gyoza Lou",
+          "kind": "food",
+          "place": {
+            "name": "Harajuku Gyoza Lou",
+            "localName": "原宿餃子楼",
+            "localAddress": "東京都渋谷区神宮前6-2-4",
+            "lat": 35.6691,
+            "lon": 139.7076,
+            "verified": true,
+            "openingHours": "11:30-21:00"
+          },
+          "start": "11:30",
+          "durationMin": 60,
+          "indoor": true,
+          "priority": 2,
+          "description": "Simple, cheap and very popular: fried or steamed dumplings with cucumber and bean sprouts.",
+          "tips": "Gyoza contain pork. Ask for the vegetable side dishes if you avoid pork."
+        },
+        {
+          "id": "d2a3",
+          "title": "Picnic and stroll in Yoyogi Park",
+          "kind": "sight",
+          "place": {
+            "name": "Yoyogi Park",
+            "localName": "代々木公園",
+            "localAddress": "東京都渋谷区代々木神園町2-1",
+            "lat": 35.6717,
+            "lon": 139.6949,
+            "verified": true
+          },
+          "start": "14:00",
+          "durationMin": 90,
+          "indoor": false,
+          "priority": 2,
+          "description": "A wide park where locals relax under cherry trees in early April.",
+          "planB": {
+            "rain": {
+              "id": "d2a3-rain",
+              "title": "Ota Memorial Museum of Art",
+              "kind": "sight",
+              "place": {
+                "name": "Ota Memorial Museum of Art",
+                "localName": "太田記念美術館",
+                "localAddress": "東京都渋谷区神宮前1-10-10",
+                "lat": 35.6697,
+                "lon": 139.7051,
+                "verified": true,
+                "openingHours": "Tu-Su 10:30-17:30"
+              },
+              "start": "00:00",
+              "durationMin": 90,
+              "indoor": true,
+              "priority": 2,
+              "description": "A small, quiet ukiyo-e woodblock-print museum in Harajuku, a 10-minute walk away and fully indoors."
+            },
+            "tired": {
+              "id": "d2a3-tired",
+              "title": "Rest at Shibuya Hikarie café floor",
+              "kind": "rest",
+              "place": {
+                "name": "Shibuya Hikarie café floor",
+                "localName": "渋谷ヒカリエ",
+                "localAddress": "東京都渋谷区渋谷2-21-1",
+                "lat": 35.659,
+                "lon": 139.7038,
+                "verified": true,
+                "openingHours": "10:00-21:00"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 3,
+              "description": "Comfortable chairs and big windows, one stop away by train."
+            }
+          }
+        },
+        {
+          "id": "d2a4",
+          "title": "Sunset at Shibuya Sky",
+          "kind": "sight",
+          "place": {
+            "name": "Shibuya Sky",
+            "localName": "渋谷スカイ",
+            "localAddress": "東京都渋谷区渋谷2-24-12",
+            "lat": 35.6584,
+            "lon": 139.7022,
+            "verified": true,
+            "openingHours": "10:00-22:30"
+          },
+          "start": "16:30",
+          "durationMin": 90,
+          "indoor": false,
+          "priority": 2,
+          "description": "An open-air rooftop 230 m above the famous Shibuya Crossing.",
+          "tips": "Book a sunset time slot online a few days before.",
+          "planB": {
+            "rain": {
+              "id": "d2a4-rain",
+              "title": "Shibuya Scramble Square shops",
+              "kind": "shopping",
+              "place": {
+                "name": "Shibuya Scramble Square shops",
+                "localName": "渋谷スクランブルスクエア",
+                "localAddress": "東京都渋谷区渋谷2-24-12",
+                "lat": 35.6584,
+                "lon": 139.7022,
+                "verified": true,
+                "openingHours": "10:00-21:00"
+              },
+              "start": "00:00",
+              "durationMin": 90,
+              "indoor": true,
+              "priority": 2,
+              "description": "The same building's indoor shopping floors, with window views over the crossing."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "date": "2027-04-07",
+      "city": "Tokyo",
+      "activities": [
+        {
+          "id": "d3a1",
+          "title": "Breakfast tasting at Tsukiji Outer Market",
+          "kind": "food",
+          "place": {
+            "name": "Tsukiji Outer Market",
+            "localName": "築地場外市場",
+            "localAddress": "東京都中央区築地4-16-2",
+            "lat": 35.6654,
+            "lon": 139.7707,
+            "verified": true,
+            "openingHours": "Mo-Sa 06:00-14:00"
+          },
+          "start": "10:00",
+          "durationMin": 90,
+          "indoor": false,
+          "priority": 1,
+          "description": "Narrow lanes of stalls selling grilled scallops, tamagoyaki omelette and fresh sushi.",
+          "tips": "Most stalls close by early afternoon. Bring cash.",
+          "planB": {
+            "rain": {
+              "id": "d3a1-rain",
+              "title": "Tsukiji Hongwanji Temple & café",
+              "kind": "food",
+              "place": {
+                "name": "Tsukiji Hongwanji Temple & café",
+                "localName": "築地本願寺",
+                "localAddress": "東京都中央区築地3-15-1",
+                "lat": 35.6665,
+                "lon": 139.7726,
+                "verified": true,
+                "openingHours": "06:00-16:00"
+              },
+              "start": "00:00",
+              "durationMin": 90,
+              "indoor": true,
+              "priority": 2,
+              "description": "A striking Indian-style temple next to the market, with an indoor café serving a famous breakfast set."
+            }
+          }
+        },
+        {
+          "id": "d3a2",
+          "title": "Hama-rikyu Gardens and matcha teahouse",
+          "kind": "sight",
+          "place": {
+            "name": "Hama-rikyu Gardens",
+            "localName": "浜離宮恩賜庭園",
+            "localAddress": "東京都中央区浜離宮庭園1-1",
+            "lat": 35.66,
+            "lon": 139.7633,
+            "verified": true,
+            "openingHours": "09:00-17:00"
+          },
+          "start": "12:00",
+          "durationMin": 90,
+          "indoor": false,
+          "priority": 2,
+          "description": "A former shogun garden by the sea, with green tea and a sweet at the teahouse on the pond.",
+          "planB": {
+            "rain": {
+              "id": "d3a2-rain",
+              "title": "Advertising Museum Tokyo",
+              "kind": "sight",
+              "place": {
+                "name": "Advertising Museum Tokyo (Caretta Shiodome)",
+                "localName": "アドミュージアム東京",
+                "localAddress": "東京都港区東新橋1-8-2 カレッタ汐留",
+                "lat": 35.6646,
+                "lon": 139.7623,
+                "verified": true,
+                "openingHours": "Tu-Sa 12:00-18:00"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 2,
+              "description": "A free, colourful museum of Japanese posters and TV ads, 10 minutes' walk away in Caretta Shiodome."
+            },
+            "tired": {
+              "id": "d3a2-tired",
+              "title": "Sit down at Nakajima-no-Ochaya Teahouse",
+              "kind": "rest",
+              "place": {
+                "name": "Nakajima-no-Ochaya Teahouse",
+                "localName": "中島の御茶屋",
+                "localAddress": "東京都中央区浜離宮庭園1-1",
+                "lat": 35.6595,
+                "lon": 139.764,
+                "verified": true,
+                "openingHours": "09:00-16:30"
+              },
+              "start": "00:00",
+              "durationMin": 45,
+              "indoor": true,
+              "priority": 3,
+              "description": "Skip the garden loop and go straight to the teahouse for matcha with a view."
+            }
+          }
+        },
+        {
+          "id": "d3a3",
+          "title": "teamLab Planets digital art",
+          "kind": "sight",
+          "place": {
+            "name": "teamLab Planets",
+            "localName": "チームラボプラネッツ TOKYO",
+            "localAddress": "東京都江東区豊洲6-1-16",
+            "lat": 35.6491,
+            "lon": 139.7898,
+            "verified": true,
+            "openingHours": "09:00-22:00"
+          },
+          "start": "15:00",
+          "durationMin": 120,
+          "indoor": true,
+          "priority": 1,
+          "description": "Walk barefoot through light, water and flower rooms. A favourite for photos.",
+          "tips": "Book tickets online. You walk through shallow water, so wear trousers you can roll up."
+        },
+        {
+          "id": "d3a4",
+          "title": "Night view from Tokyo City View",
+          "kind": "sight",
+          "place": {
+            "name": "Tokyo City View, Roppongi Hills",
+            "localName": "東京シティビュー",
+            "localAddress": "東京都港区六本木6-10-1 六本木ヒルズ森タワー52F",
+            "lat": 35.6604,
+            "lon": 139.7292,
+            "verified": true,
+            "openingHours": "10:00-22:00"
+          },
+          "start": "17:40",
+          "durationMin": 90,
+          "indoor": true,
+          "priority": 2,
+          "description": "Indoor observation deck on the 52nd floor of Roppongi Hills, with Tokyo Tower lit up at dusk."
+        }
+      ]
+    },
+    {
+      "date": "2027-04-08",
+      "city": "Tokyo",
+      "activities": [
+        {
+          "id": "d4a1",
+          "title": "Imperial Palace East Gardens",
+          "kind": "sight",
+          "place": {
+            "name": "Imperial Palace East Gardens",
+            "localName": "皇居東御苑",
+            "localAddress": "東京都千代田区千代田1-1",
+            "lat": 35.6853,
+            "lon": 139.7564,
+            "verified": true,
+            "openingHours": "Tu-Th,Sa,Su 09:00-17:00"
+          },
+          "start": "09:00",
+          "durationMin": 60,
+          "indoor": false,
+          "priority": 2,
+          "description": "Old castle walls and quiet lawns where Edo Castle once stood. Free entry.",
+          "tips": "Closed on Mondays and Fridays.",
+          "planB": {
+            "rain": {
+              "id": "d4a1-rain",
+              "title": "Mitsubishi Ichigokan Museum",
+              "kind": "sight",
+              "place": {
+                "name": "Mitsubishi Ichigokan Museum",
+                "localName": "三菱一号館美術館",
+                "localAddress": "東京都千代田区丸の内2-6-2",
+                "lat": 35.6782,
+                "lon": 139.7633,
+                "verified": true,
+                "openingHours": "Tu-Su 10:00-18:00"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 2,
+              "description": "A red-brick art museum in Marunouchi, a short walk from the palace."
+            }
+          }
+        },
+        {
+          "id": "d4a2",
+          "title": "Photo stop at Tokyo Station",
+          "kind": "sight",
+          "place": {
+            "name": "Tokyo Station Marunouchi Building",
+            "localName": "東京駅丸の内駅舎",
+            "localAddress": "東京都千代田区丸の内1-9-1",
+            "lat": 35.6812,
+            "lon": 139.7671,
+            "verified": true
+          },
+          "start": "10:30",
+          "durationMin": 30,
+          "indoor": false,
+          "priority": 3,
+          "description": "The restored 1914 red-brick station building, best seen from the plaza in front.",
+          "planB": {
+            "rain": {
+              "id": "d4a2-rain",
+              "title": "KITTE Marunouchi rooftop and atrium",
+              "kind": "shopping",
+              "place": {
+                "name": "KITTE Marunouchi",
+                "localName": "KITTE丸の内",
+                "localAddress": "東京都千代田区丸の内2-7-2",
+                "lat": 35.6797,
+                "lon": 139.7648,
+                "verified": true,
+                "openingHours": "11:00-21:00"
+              },
+              "start": "00:00",
+              "durationMin": 30,
+              "indoor": true,
+              "priority": 2,
+              "description": "An indoor mall in the old post office, with a covered view of the station."
+            }
+          }
+        },
+        {
+          "id": "d4a3",
+          "title": "Lunch at Tokyo Ramen Street",
+          "kind": "food",
+          "place": {
+            "name": "Tokyo Ramen Street",
+            "localName": "東京ラーメンストリート",
+            "localAddress": "東京都千代田区丸の内1-9-1 東京駅一番街B1",
+            "lat": 35.6795,
+            "lon": 139.7685,
+            "verified": true,
+            "openingHours": "10:30-23:00"
+          },
+          "start": "11:30",
+          "durationMin": 60,
+          "indoor": true,
+          "priority": 2,
+          "description": "Eight famous ramen shops under Tokyo Station. Most have a picture ticket machine.",
+          "tips": "Some shops offer chicken or vegetable broth."
+        },
+        {
+          "id": "d4a4",
+          "title": "Window shopping at GINZA SIX",
+          "kind": "shopping",
+          "place": {
+            "name": "GINZA SIX",
+            "localName": "GINZA SIX",
+            "localAddress": "東京都中央区銀座6-10-1",
+            "lat": 35.6696,
+            "lon": 139.764,
+            "verified": true,
+            "openingHours": "10:30-20:30"
+          },
+          "start": "13:30",
+          "durationMin": 90,
+          "indoor": true,
+          "priority": 3,
+          "description": "Ginza's biggest department store, with a free rooftop garden."
+        },
+        {
+          "id": "d4a5",
+          "title": "One act at Kabuki-za Theatre",
+          "kind": "sight",
+          "place": {
+            "name": "Kabuki-za Theatre",
+            "localName": "歌舞伎座",
+            "localAddress": "東京都中央区銀座4-12-15",
+            "lat": 35.6695,
+            "lon": 139.7678,
+            "verified": true,
+            "openingHours": "10:00-21:00"
+          },
+          "start": "15:30",
+          "durationMin": 60,
+          "indoor": true,
+          "priority": 2,
+          "description": "Watch a single act of traditional kabuki from the top floor with an English audio guide.",
+          "tips": "Single-act tickets are sold on the day at the side entrance."
+        },
+        {
+          "id": "d4a6",
+          "title": "Tokyo Tower main deck",
+          "kind": "sight",
+          "place": {
+            "name": "Tokyo Tower",
+            "localName": "東京タワー",
+            "localAddress": "東京都港区芝公園4-2-8",
+            "lat": 35.6586,
+            "lon": 139.7454,
+            "verified": true,
+            "openingHours": "09:00-23:00"
+          },
+          "start": "17:30",
+          "durationMin": 60,
+          "indoor": true,
+          "priority": 3,
+          "description": "The red-and-white tower lights up at dusk. The main deck is 150 m up."
+        }
+      ]
+    },
+    {
+      "date": "2027-04-09",
+      "city": "Tokyo",
+      "activities": [
+        {
+          "id": "d5a1",
+          "title": "Cherry blossoms at Shinjuku Gyoen",
+          "kind": "sight",
+          "place": {
+            "name": "Shinjuku Gyoen National Garden",
+            "localName": "新宿御苑",
+            "localAddress": "東京都新宿区内藤町11",
+            "lat": 35.6852,
+            "lon": 139.7101,
+            "verified": true,
+            "openingHours": "Tu-Su 09:00-18:00"
+          },
+          "start": "09:30",
+          "durationMin": 90,
+          "indoor": false,
+          "priority": 1,
+          "description": "One of Tokyo's best gardens for cherry blossoms, with wide lawns and many benches.",
+          "tips": "Small entry fee. Alcohol is not allowed inside.",
+          "planB": {
+            "rain": {
+              "id": "d5a1-rain",
+              "title": "Shinjuku Gyoen Greenhouse",
+              "kind": "sight",
+              "place": {
+                "name": "Shinjuku Gyoen Greenhouse",
+                "localName": "新宿御苑 大温室",
+                "localAddress": "東京都新宿区内藤町11",
+                "lat": 35.6847,
+                "lon": 139.7114,
+                "verified": true,
+                "openingHours": "Tu-Su 09:30-17:30"
+              },
+              "start": "00:00",
+              "durationMin": 60,
+              "indoor": true,
+              "priority": 2,
+              "description": "The garden's own large glasshouse of tropical plants, so you still see the park in the rain."
+            }
+          }
+        },
+        {
+          "id": "d5a2",
+          "title": "Lunch at Takashimaya Times Square",
+          "kind": "food",
+          "place": {
+            "name": "Takashimaya Times Square restaurants",
+            "localName": "新宿高島屋",
+            "localAddress": "東京都渋谷区千駄ヶ谷5-24-2",
+            "lat": 35.6875,
+            "lon": 139.7024,
+            "verified": true,
+            "openingHours": "11:00-23:00"
+          },
+          "start": "12:00",
+          "durationMin": 60,
+          "indoor": true,
+          "priority": 2,
+          "description": "Many restaurant floors in one building: sushi, tempura, noodles and halal-friendly options."
+        },
+        {
+          "id": "d5a3",
+          "title": "Free view from the Metropolitan Government Building",
+          "kind": "sight",
+          "place": {
+            "name": "Tokyo Metropolitan Government Observatory",
+            "localName": "東京都庁展望室",
+            "localAddress": "東京都新宿区西新宿2-8-1",
+            "lat": 35.6896,
+            "lon": 139.6917,
+            "verified": true,
+            "openingHours": "09:30-22:00"
+          },
+          "start": "13:30",
+          "durationMin": 60,
+          "indoor": true,
+          "priority": 2,
+          "description": "A free 45th-floor observatory. On a clear day you can see Mount Fuji.",
+          "tips": "Entry is free, with a quick bag check at the door."
+        },
+        {
+          "id": "d5a4",
+          "title": "Last-day shopping at Isetan Shinjuku",
+          "kind": "shopping",
+          "place": {
+            "name": "Isetan Shinjuku",
+            "localName": "伊勢丹新宿店",
+            "localAddress": "東京都新宿区新宿3-14-1",
+            "lat": 35.6918,
+            "lon": 139.7046,
+            "verified": true,
+            "openingHours": "10:00-20:00"
+          },
+          "start": "15:00",
+          "durationMin": 90,
+          "indoor": true,
+          "priority": 3,
+          "description": "Famous food hall in the basement, good for boxed sweets to bring home."
+        }
+      ]
+    }
+  ],
+  "weather": {
+    "source": "forecast",
+    "hours": [
+      {
+        "time": "2027-04-05T00:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-05T01:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-05T02:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-05T03:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-05T04:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-05T05:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-05T06:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-05T07:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-05T08:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-05T09:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-05T10:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-05T11:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-05T12:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-05T13:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-05T14:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-05T15:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-05T16:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-05T17:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-05T18:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-05T19:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-05T20:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-05T21:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-05T22:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-05T23:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-06T00:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-06T01:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-06T02:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 9
+      },
+      {
+        "time": "2027-04-06T03:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 9
+      },
+      {
+        "time": "2027-04-06T04:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 9
+      },
+      {
+        "time": "2027-04-06T05:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 9
+      },
+      {
+        "time": "2027-04-06T06:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-06T07:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-06T08:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-06T09:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-06T10:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-06T11:00",
+        "precipProb": 25,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-06T12:00",
+        "precipProb": 35,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-06T13:00",
+        "precipProb": 50,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-06T14:00",
+        "precipProb": 75,
+        "precipMm": 2.4,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-06T15:00",
+        "precipProb": 70,
+        "precipMm": 2.4,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-06T16:00",
+        "precipProb": 30,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-06T17:00",
+        "precipProb": 20,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-06T18:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-06T19:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-06T20:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 10
+      },
+      {
+        "time": "2027-04-06T21:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 9
+      },
+      {
+        "time": "2027-04-06T22:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 8
+      },
+      {
+        "time": "2027-04-06T23:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 8
+      },
+      {
+        "time": "2027-04-07T00:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-07T01:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-07T02:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-07T03:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-07T04:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-07T05:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-07T06:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-07T07:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-07T08:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-07T09:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-07T10:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-07T11:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-07T12:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-07T13:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-07T14:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-07T15:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-07T16:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-07T17:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-07T18:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-07T19:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-07T20:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-07T21:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-07T22:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-07T23:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-08T00:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-08T01:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-08T02:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-08T03:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-08T04:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-08T05:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-08T06:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-08T07:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-08T08:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-08T09:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-08T10:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-08T11:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-08T12:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-08T13:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 21
+      },
+      {
+        "time": "2027-04-08T14:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 21
+      },
+      {
+        "time": "2027-04-08T15:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 21
+      },
+      {
+        "time": "2027-04-08T16:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-08T17:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-08T18:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-08T19:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-08T20:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-08T21:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-08T22:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-08T23:00",
+        "precipProb": 5,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-09T00:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-09T01:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-09T02:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-09T03:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-09T04:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-09T05:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 11
+      },
+      {
+        "time": "2027-04-09T06:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 12
+      },
+      {
+        "time": "2027-04-09T07:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-09T08:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-09T09:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-09T10:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-09T11:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-09T12:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-09T13:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-09T14:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-09T15:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 20
+      },
+      {
+        "time": "2027-04-09T16:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 19
+      },
+      {
+        "time": "2027-04-09T17:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 18
+      },
+      {
+        "time": "2027-04-09T18:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 17
+      },
+      {
+        "time": "2027-04-09T19:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 16
+      },
+      {
+        "time": "2027-04-09T20:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 15
+      },
+      {
+        "time": "2027-04-09T21:00",
+        "precipProb": 15,
+        "precipMm": 0,
+        "tempC": 14
+      },
+      {
+        "time": "2027-04-09T22:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 13
+      },
+      {
+        "time": "2027-04-09T23:00",
+        "precipProb": 10,
+        "precipMm": 0,
+        "tempC": 13
+      }
+    ]
+  },
+  "holidays": [
+    {
+      "date": "2027-04-29",
+      "name": "Shōwa Day",
+      "localName": "昭和の日"
+    },
+    {
+      "date": "2027-05-03",
+      "name": "Constitution Memorial Day",
+      "localName": "憲法記念日"
+    },
+    {
+      "date": "2027-05-04",
+      "name": "Greenery Day",
+      "localName": "みどりの日"
+    },
+    {
+      "date": "2027-05-05",
+      "name": "Children's Day",
+      "localName": "こどもの日"
+    }
+  ]
 }
