@@ -94,7 +94,7 @@ const days = [
         "Closed on Mondays.",
         {
           closed: alt("d1a3-closed", "Tokyo Skytree & Sumida Aquarium", "sight", true, 2, PL.skytree,
-            "Open on Mondays, about 15 minutes away by train, with a sky deck and a calm indoor aquarium.", 120),
+            "Open on Mondays, a short train ride away, with a sky deck and a calm indoor aquarium.", 120),
           tired: alt("d1a3-tired", "Coffee break by Ueno Park", "rest", true, 3, PL.cafe,
             "A quiet café with seats inside Ueno Park. Rest your feet for an hour.", 60),
         }),
@@ -122,7 +122,7 @@ const days = [
         undefined,
         {
           ...rain("d2a3-rain", "Ota Memorial Museum of Art", PL.ota,
-            "A small, quiet ukiyo-e woodblock-print museum in Harajuku, a 10-minute walk away and fully indoors."),
+            "A small, quiet ukiyo-e woodblock-print museum close by in Harajuku, fully indoors."),
           tired: alt("d2a3-tired", "Rest at Shibuya Hikarie café floor", "rest", true, 3, PL.shibuyacafe,
             "Comfortable chairs and big windows, one stop away by train.", 60),
         }),
@@ -147,7 +147,7 @@ const days = [
         undefined,
         {
           ...rain("d3a2-rain", "Advertising Museum Tokyo", PL.advertmuseum,
-            "A free, colourful museum of Japanese posters and TV ads, 10 minutes' walk away in Caretta Shiodome.", "sight", 60),
+            "A free, colourful museum of Japanese posters and TV ads, close by in Caretta Shiodome.", "sight", 60),
           tired: alt("d3a2-tired", "Sit down at Nakajima-no-Ochaya Teahouse", "rest", true, 3, PL.teahouse,
             "Skip the garden loop and go straight to the teahouse for matcha with a view.", 45),
         }),
@@ -208,6 +208,42 @@ const days = [
     ],
   },
 ];
+
+// ---- "Tired" backups for every stop that has no Plan B yet, so every card can flip ----
+const T = (id, name, localName, localAddress, lat, lon, openingHours, title, description, durationMin = 45) =>
+  alt(id, title, "rest", true, 3, P(name, localName, localAddress, lat, lon, openingHours), description, durationMin);
+
+const TIRED = {
+  d1a2: T("d1a2-tired", "Asakusa EKIMISE food floor", "浅草エキミセ", "東京都台東区花川戸1-4-1", 35.7113, 139.7982, "10:00-20:00",
+    "Easy seated lunch at EKIMISE", "A department-store restaurant floor on top of Asakusa Station: no queue, lifts, and chairs with backs.", 60),
+  d2a2: T("d2a2-tired", "Omotesando Hills café floor", "表参道ヒルズ", "東京都渋谷区神宮前4-12-10", 35.6672, 139.7087, "11:00-21:00",
+    "Quiet lunch at Omotesando Hills", "Calm cafés with soft seats, a short flat walk from Harajuku, away from the crowds.", 60),
+  d2a4: T("d2a4-tired", "Shibuya Hikarie café floor", "渋谷ヒカリエ", "東京都渋谷区渋谷2-21-1", 35.659, 139.7038, "10:00-21:00",
+    "Sit down with a city view at Shibuya Hikarie", "Big windows over Shibuya from a comfortable café seat, no queue and no ticket needed.", 60),
+  d3a3: T("d3a3-tired", "Urban Dock LaLaport Toyosu", "アーバンドックららぽーと豊洲", "東京都江東区豊洲2-4-9", 35.6553, 139.793, "10:00-21:00",
+    "Waterside café at LaLaport Toyosu", "Skip the barefoot walk and rest by the harbour, one stop from teamLab.", 60),
+  d3a4: T("d3a4-tired", "Roppongi Hills", "六本木ヒルズ", "東京都港区六本木6-10-1", 35.6604, 139.7292, "11:00-23:00",
+    "Early dinner at Roppongi Hills", "Sit down for dinner in the same building instead of queueing for the lift to the deck.", 60),
+  d4a3: T("d4a3-tired", "Gransta Tokyo", "グランスタ東京", "東京都千代田区丸の内1-9-1", 35.6809, 139.7669, "08:00-22:00",
+    "Seated bento at Gransta Tokyo", "Pick a bento inside Tokyo Station and eat in the seating area: no ramen queue.", 45),
+  d4a4: T("d4a4-tired", "GINZA SIX rooftop garden", "GINZA SIX 屋上庭園", "東京都中央区銀座6-10-1", 35.6696, 139.764, "07:00-23:00",
+    "Rest in the GINZA SIX rooftop garden", "A free, quiet garden on the roof with benches and trees. Take the lift straight up."),
+  d4a5: T("d4a5-tired", "Kabuki-za rooftop garden", "歌舞伎座 屋上庭園", "東京都中央区銀座4-12-15", 35.6695, 139.7678, "10:00-18:30",
+    "Tea in the Kabuki-za rooftop garden", "Free rooftop garden and teahouse above the theatre. No ticket or long sitting needed."),
+  d4a6: T("d4a6-tired", "Shiba Park", "芝公園", "東京都港区芝公園4-10-17", 35.6545, 139.748, undefined,
+    "See Tokyo Tower from Shiba Park", "Look up at the tower from a park bench below instead of queueing to go up."),
+  d5a2: T("d5a2-tired", "Shinjuku Southern Terrace", "新宿サザンテラス", "東京都渋谷区代々木2-2-1", 35.6866, 139.7012, undefined,
+    "Light lunch at Southern Terrace", "Open cafés with chairs right by the station, no lift or queue.", 60),
+  d5a3: T("d5a3-tired", "Shinjuku Central Park", "新宿中央公園", "東京都新宿区西新宿2-11", 35.6905, 139.6895, undefined,
+    "Rest in Shinjuku Central Park", "A calm park right next to the government building, with benches under the trees."),
+  d5a4: T("d5a4-tired", "Isetan Shinjuku rooftop garden", "伊勢丹新宿店 アイ・ガーデン", "東京都新宿区新宿3-14-1", 35.6918, 139.7046, "10:00-19:00",
+    "Rest in Isetan's rooftop garden", "Buy your sweets in the food hall, then sit in the free rooftop garden instead of shopping floor by floor."),
+};
+for (const d of days) {
+  for (const a of d.activities) {
+    if (TIRED[a.id]) a.planB = { ...(a.planB ?? {}), tired: TIRED[a.id] };
+  }
+}
 
 // ---- Weather fixture (hourly, local time). Rain 75% at 14:00 on day 2. ----
 const hours = [];

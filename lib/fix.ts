@@ -1,7 +1,7 @@
 // "Fix" and "Fix all" (SPEC.md section 5). Pure: each call returns a new trip plus
 // a plain-English list of what changed, for the "What changed" panel.
 
-import type { Activity, HealthIssue, Severity, Trip } from "./types";
+import type { Activity, HealthIssue, PlanBKind, Severity, Trip } from "./types";
 import { checkTrip } from "./health";
 import { applyPlanB, cascade, cloneTrip, findActivity, sortDay } from "./planb";
 import { clock } from "./format";
@@ -137,6 +137,33 @@ export function applyFix(trip: Trip, issue: HealthIssue): FixResult | null {
         dayIndex: found.dayIndex,
         text: `${dayLabel}: moved ${found.activity.title} to ${clock(found.activity.start)}${why}${knockOn(moved)}`,
         activityIds: [found.activity.id, ...moved.map((a) => a.id)],
+      },
+    ],
+  };
+}
+
+const KIND_REASON: Record<PlanBKind, string> = {
+  rain: "rain backup",
+  closed: "closed backup",
+  tired: "easier option",
+  late: "running late",
+};
+
+/** The traveller picked a Plan B on a flipped card ("Use this instead"). */
+export function chooseBackup(trip: Trip, activityId: string, kind: PlanBKind): FixResult | null {
+  const swapped = applyPlanB(trip, activityId, kind);
+  if (!swapped) return null;
+  const { dayIndex } = findActivity(swapped.trip, swapped.to.id)!;
+  const before = startsOf(swapped.trip, dayIndex);
+  cascade(swapped.trip, dayIndex);
+  const moved = movedSince(swapped.trip, dayIndex, before, [swapped.to.id]);
+  return {
+    trip: swapped.trip,
+    changes: [
+      {
+        dayIndex,
+        text: `Day ${dayIndex + 1}: ${swapped.from.title} → ${swapped.to.title} (${KIND_REASON[kind]})${knockOn(moved)}`,
+        activityIds: [swapped.to.id, ...moved.map((a) => a.id)],
       },
     ],
   };

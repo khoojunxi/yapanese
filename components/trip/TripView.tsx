@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import type { HealthIssue, Severity, Trip } from "@/lib/types";
 import { dateRange, daySummary, shortDate, weatherAt } from "@/lib/format";
-import { applyFix, fixAll, type Change, type FixResult } from "@/lib/fix";
+import { applyFix, chooseBackup, fixAll, type Change, type FixResult } from "@/lib/fix";
 import { checkTrip } from "@/lib/health";
 import { findActivity } from "@/lib/planb";
 import { travelLeg } from "@/lib/travel";
@@ -245,7 +245,9 @@ export default function TripView({ trip: original }: { trip: Trip }) {
                     active={a.id === activeId}
                     flash={flashIds.includes(a.id)}
                     replacedTitle={titleOf(a.replacedFrom)}
+                    pace={prefs.pace}
                     onHover={setActiveId}
+                    onUseBackup={(kind) => commit(chooseBackup(trip, a.id, kind))}
                   />
                   {leg && (
                     <p className="my-2 ml-9 border-l-4 border-dotted border-teal-300 py-3 pl-6 text-lg text-teal-900/75">

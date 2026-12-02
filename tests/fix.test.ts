@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFix, canFix, fixAll } from "../lib/fix";
+import { applyFix, canFix, chooseBackup, fixAll } from "../lib/fix";
 import { checkTrip } from "../lib/health";
 import { applyPlanB, cascade } from "../lib/planb";
 import { DEMO_TRIP } from "../lib/trips";
@@ -79,6 +79,29 @@ describe("applyFix", () => {
     };
     expect(canFix(DEMO_TRIP, fake)).toBe(false);
     expect(applyFix(DEMO_TRIP, fake)).toBeNull();
+  });
+});
+
+describe("chooseBackup (Plan B card flip)", () => {
+  it("every demo stop has at least one backup to flip to", () => {
+    for (const d of DEMO_TRIP.days) {
+      for (const a of d.activities) expect(Object.keys(a.planB ?? {}).length, a.id).toBeGreaterThan(0);
+    }
+  });
+  it("swaps in the chosen backup and says why", () => {
+    const r = chooseBackup(DEMO_TRIP, "d4a6", "tired")!;
+    expect(r.changes[0].text).toBe("Day 4: Tokyo Tower main deck → See Tokyo Tower from Shiba Park (easier option)");
+    const swapped = r.trip.days[3].activities.find((a) => a.replacedFrom === "d4a6")!;
+    expect(swapped.start).toBe("17:30");
+  });
+  it("pushes later stops back if the backup is longer", () => {
+    // Skytree (120 min) replaces the museum; the pond walk after it must still be reachable.
+    const r = chooseBackup(DEMO_TRIP, "d1a3", "closed")!;
+    expect(checkTrip(r.trip).issues.filter((i) => i.dayIndex === 0)).toEqual([]);
+    expect(r.changes[0].text).toContain("Evening walk around Shinobazu Pond now starts at 4:40 pm");
+  });
+  it("returns null for a backup that doesn't exist", () => {
+    expect(chooseBackup(DEMO_TRIP, "d3a3", "rain")).toBeNull();
   });
 });
 
