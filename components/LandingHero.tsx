@@ -12,7 +12,7 @@ const Globe = dynamic(() => import("./Globe"), {
   loading: GlobePlaceholder,
 });
 
-const POPULAR = ["Tokyo", "Seoul", "Bangkok", "London"];
+const POPULAR = ["Tokyo", "Osaka", "Kyoto", "Sapporo"];
 
 // Open-Meteo city search (free, no key). Used only to spin the globe;
 // if it fails we still go to the plan page.
@@ -20,11 +20,13 @@ async function findCity(name: string): Promise<GlobeTarget | null> {
   try {
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
       name.split(",")[0].trim()
-    )}&count=1&format=json`;
+    )}&count=10&format=json`;
     const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
     if (!res.ok) return null;
     const data = await res.json();
-    const hit = data?.results?.[0];
+    // Japan first: prefer a Japanese match when there is one (e.g. "Nara").
+    const results: { latitude: number; longitude: number; country_code?: string }[] = data?.results ?? [];
+    const hit = results.find((r) => r.country_code === "JP") ?? results[0];
     return hit ? { lat: hit.latitude, lng: hit.longitude } : null;
   } catch {
     return null;
@@ -58,13 +60,13 @@ export default function LandingHero() {
       <div>
         <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-teal-100 px-3 py-1 text-base font-medium text-teal-800">
           <span className="h-2 w-2 rounded-full bg-teal-600" />
-          Travel on your own, with a backup ready
+          Travel Japan on your own, with a backup ready
         </p>
         <h1 className="text-4xl font-bold leading-tight tracking-tight text-teal-950 sm:text-5xl lg:text-6xl">
           Every plan has a Plan&nbsp;B.
         </h1>
         <p className="mt-4 max-w-xl text-xl leading-relaxed text-teal-900/80">
-          Plan a trip anywhere. We check it for problems and prepare backups
+          Plan your Japan trip in a few taps. We check it for problems and prepare backups
           before you leave.
         </p>
 
@@ -73,14 +75,14 @@ export default function LandingHero() {
             htmlFor="destination"
             className="mb-2 block text-lg font-semibold text-teal-950"
           >
-            Where do you want to go?
+            Where in Japan do you want to go?
           </label>
           <div className="flex flex-col gap-3 sm:flex-row">
             <input
               id="destination"
               type="text"
               autoComplete="off"
-              placeholder="e.g. Tokyo, Japan"
+              placeholder="e.g. Tokyo, Osaka, Kyoto"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
               className="h-16 w-full rounded-2xl sm:flex-1 border-2 border-teal-200 bg-white px-5 text-xl text-teal-950 shadow-sm outline-none placeholder:text-teal-900/40 focus:border-teal-600 focus:ring-4 focus:ring-teal-600/15"

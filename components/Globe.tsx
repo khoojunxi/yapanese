@@ -20,17 +20,16 @@ export interface GlobeTarget {
 
 const KL = { lat: 3.139, lng: 101.6869 };
 
-// Popular trips from Kuala Lumpur, drawn as soft arcs.
+// Popular Japan trips from Kuala Lumpur, drawn as soft arcs.
 const CITIES = [
   { name: "Tokyo", lat: 35.6762, lng: 139.6503 },
-  { name: "Seoul", lat: 37.5665, lng: 126.978 },
-  { name: "Bangkok", lat: 13.7563, lng: 100.5018 },
-  { name: "Taipei", lat: 25.033, lng: 121.5654 },
-  { name: "Bali", lat: -8.4095, lng: 115.1889 },
-  { name: "Sydney", lat: -33.8688, lng: 151.2093 },
-  { name: "Istanbul", lat: 41.0082, lng: 28.9784 },
-  { name: "London", lat: 51.5072, lng: -0.1276 },
-  { name: "Dubai", lat: 25.2048, lng: 55.2708 },
+  { name: "Osaka", lat: 34.6937, lng: 135.5023 },
+  { name: "Kyoto", lat: 35.0116, lng: 135.7681 },
+  { name: "Sapporo", lat: 43.0618, lng: 141.3545 },
+  { name: "Fukuoka", lat: 33.5904, lng: 130.4017 },
+  { name: "Nagoya", lat: 35.1815, lng: 136.9066 },
+  { name: "Hiroshima", lat: 34.3853, lng: 132.4553 },
+  { name: "Okinawa", lat: 26.2124, lng: 127.6809 },
 ];
 
 const ARCS = CITIES.map((c) => ({
@@ -76,7 +75,7 @@ export default function Globe({ target }: { target?: GlobeTarget | null }) {
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.6;
     controls.enableZoom = false; // let the page scroll on phones
-    g.pointOfView({ lat: 18, lng: 100, altitude: 1.65 }, 0);
+    g.pointOfView({ lat: 22, lng: 120, altitude: 1.6 }, 0); // KL and Japan both in view
     setReady(true);
   }
 

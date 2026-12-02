@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Yapanese",
-  description: "Every plan has a Plan B.",
+  description: "Plan your Japan trip. Every plan has a Plan B.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

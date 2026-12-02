@@ -386,7 +386,7 @@ export default function PlanWizard() {
       <StepShell
         step={1}
         title="Where and when?"
-        hint="Tell us the place and your travel dates."
+        hint="Pick a place in Japan and your travel dates."
         onBack={back}
         footer={
           <button type="submit" form="where" className={primaryBtn}>
@@ -396,13 +396,13 @@ export default function PlanWizard() {
       >
         <form id="where" onSubmit={nextFromWhere} noValidate className="flex flex-col">
           <label htmlFor="dest" className="text-lg font-semibold text-teal-950">
-            Where are you going?
+            Where in Japan?
           </label>
           <input
             id="dest"
             type="text"
             autoComplete="off"
-            placeholder="e.g. Tokyo, Japan"
+            placeholder="e.g. Tokyo, Osaka, Kyoto"
             value={draft.destination}
             onChange={(e) => update({ destination: e.target.value })}
             className={inputCls}

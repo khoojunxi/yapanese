@@ -28,15 +28,25 @@ export interface CityResult {
   timezone: string;
 }
 
-/** "Tokyo, Japan" → coordinates and country. Tries the full text, then the part before the comma. */
+/**
+ * "Tokyo, Japan" → coordinates and country. Tries the full text, then the part before the comma.
+ * Japan first: when a name exists in several countries (e.g. "Nara"), a Japanese match wins,
+ * unless the traveller named another country after a comma.
+ */
 export async function geocodeCity(query: string): Promise<CityResult | null> {
   const tries = [query.trim(), query.split(",")[0].trim()].filter((q, i, a) => q && a.indexOf(q) === i);
   for (const q of tries) {
     type Res = { results?: { name: string; country?: string; country_code?: string; latitude: number; longitude: number; timezone?: string }[] };
     const data = await getJSON<Res>(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&format=json`
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&format=json`
     );
-    const hit = data?.results?.[0];
+    const country = query.includes(",") ? query.split(",").pop()!.trim().toLowerCase() : "";
+    const preferJapan = !country || country === "japan" || country === "jp";
+    const results = data?.results ?? [];
+    const named = country
+      ? results.find((r) => r.country?.toLowerCase() === country || r.country_code?.toLowerCase() === country)
+      : undefined;
+    const hit = named || (preferJapan && results.find((r) => r.country_code === "JP")) || results[0];
     if (hit) {
       return {
         name: hit.name,
