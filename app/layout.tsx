@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PlanB",
+  title: "Yapanese",
   description: "Every plan has a Plan B.",
 };
 
