@@ -20,6 +20,7 @@ export function shortDate(iso: string): string {
 
 /** "Mon 5 – Fri 9 Apr 2027" */
 export function dateRange(start: string, end: string): string {
+  if (start === end) return `${shortDate(start)} ${parts(start).y}`;
   const a = parts(start);
   const b = parts(end);
   const left = a.m === b.m && a.y === b.y ? `${WEEKDAYS[a.weekday]} ${a.d}` : shortDate(start);

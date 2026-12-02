@@ -1,6 +1,130 @@
-// TODO: implemented in a later build step
-import { NextResponse } from "next/server";
+// POST /api/generate-day  (SPEC.md 4.1)
+// The AI drafts one day; Nominatim then checks every place. The API key stays here on the server.
 
-export async function GET() {
-  return NextResponse.json({ error: "Not implemented yet" }, { status: 501 });
+import { z } from "zod";
+import { chatJSON, LLMError, LLM_ERROR_TEXT } from "@/lib/llm";
+import { geocodePlace } from "@/lib/apis/nominatim";
+import { LANG_NAME } from "@/lib/plan";
+import type { Activity, Day } from "@/lib/types";
+
+const ActivityOut = z.object({
+  title: z.string().min(1).max(140),
+  kind: z.enum(["sight", "food", "shopping", "rest"]),
+  placeName: z.string().min(1).max(140),
+  lat: z.coerce.number().min(-90).max(90),
+  lon: z.coerce.number().min(-180).max(180),
+  start: z.string().regex(/^\d{2}:\d{2}$/, "use HH:MM"),
+  durationMin: z.coerce.number().int().min(15).max(300),
+  indoor: z.boolean(),
+  priority: z.coerce.number().int().min(1).max(3),
+  description: z.string().min(1).max(400),
+  tips: z.string().max(300).nullish(),
+});
+const DayOut = z.object({ activities: z.array(ActivityOut).min(1).max(8) });
+
+const RequestBody = z.object({
+  prefs: z.object({
+    destination: z.string().min(1).max(120),
+    pace: z.enum(["relaxed", "normal", "packed"]),
+    travellers: z.number().int().min(1).max(12),
+    maxWalkKmPerDay: z.number(),
+    maxActivitiesPerDay: z.number().int(),
+    earliestStart: z.string(),
+    latestEnd: z.string(),
+    middayRest: z.boolean(),
+    diet: z.array(z.string().max(60)).max(12),
+    interests: z.array(z.string().max(60)).max(12),
+    outputLang: z.enum(["en", "ms", "zh"]),
+  }).passthrough(),
+  dayIndex: z.number().int().min(0).max(30),
+  totalDays: z.number().int().min(1).max(31),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  city: z.string().min(1).max(120),
+  centre: z.object({ lat: z.number(), lon: z.number() }),
+});
+
+function systemPrompt(lang: string) {
+  return `You are an expert travel planner for older, non-technical travellers.
+Return ONLY valid JSON matching the schema. No markdown.
+Rules:
+- Respect: earliestStart, latestEnd, maxActivitiesPerDay, maxWalkKmPerDay, middayRest, diet.
+- Group activities that are geographically close; avoid zig-zagging across the city.
+- Mark each activity indoor true/false honestly.
+- priority 1 = the reason to visit this city; 3 = easy to skip.
+- Give approximate lat/lon; they will be verified separately.
+- Do not invent ticket prices, visa rules or exact opening hours.
+- Write title/description/tips in ${lang}. Keep placeName as the place's common name for map search.
+Schema: {"activities":[{"title":string,"kind":"sight"|"food"|"shopping"|"rest","placeName":string,"lat":number,"lon":number,"start":"HH:MM","durationMin":number,"indoor":boolean,"priority":1|2|3,"description":string (1-2 sentences),"tips":string|null}]}`;
+}
+
+function userPrompt(b: z.infer<typeof RequestBody>) {
+  const { prefs } = b;
+  return JSON.stringify({
+    task: `Plan day ${b.dayIndex + 1} of ${b.totalDays} in ${b.city} on ${b.date}.`,
+    variety:
+      b.totalDays > 1
+        ? `Each day covers a different part of the city. For day ${b.dayIndex + 1}, pick the area that fits best in a sensible order for a ${b.totalDays}-day visit, and avoid the city's other top areas that suit other days.`
+        : undefined,
+    prefs: {
+      travellers: prefs.travellers,
+      pace: prefs.pace,
+      maxActivitiesPerDay: prefs.maxActivitiesPerDay,
+      maxWalkKmPerDay: prefs.maxWalkKmPerDay,
+      earliestStart: prefs.earliestStart,
+      latestEnd: prefs.latestEnd,
+      middayRest: prefs.middayRest ? "a free break between 12:00 and 15:00 (a meal stop is fine)" : false,
+      diet: prefs.diet,
+      interests: prefs.interests,
+    },
+    includeMeals: "Include lunch as a food stop that suits the diet.",
+  });
+}
+
+export async function POST(request: Request) {
+  const parsed = RequestBody.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Bad request" }, { status: 400 });
+  const b = parsed.data;
+
+  let out: z.infer<typeof DayOut>;
+  try {
+    out = await chatJSON(systemPrompt(LANG_NAME[b.prefs.outputLang]), userPrompt(b), DayOut, { temperature: 0.4 });
+  } catch (e) {
+    const err = e instanceof LLMError ? e : new LLMError("http", LLM_ERROR_TEXT.http);
+    const status = err.code === "no_key" ? 503 : err.code === "rate_limit" ? 429 : 502;
+    return Response.json({ error: err.message, code: err.code }, { status });
+  }
+
+  const stamp = Date.now().toString(36);
+  const activities: Activity[] = [];
+  for (const [i, a] of out.activities.slice(0, Math.max(b.prefs.maxActivitiesPerDay + 1, 3)).entries()) {
+    // Real data checks the facts: confirm the place on OpenStreetMap.
+    const hit = await geocodePlace(a.placeName, b.city, b.centre);
+    activities.push({
+      id: `d${b.dayIndex + 1}a${i + 1}-${stamp}`,
+      title: a.title,
+      kind: a.kind,
+      place: hit
+        ? {
+            name: a.placeName,
+            lat: hit.lat,
+            lon: hit.lon,
+            verified: true,
+            ...(hit.localName ? { localName: hit.localName } : {}),
+            ...(hit.localAddress ? { localAddress: hit.localAddress } : {}),
+            ...(hit.openingHours ? { openingHours: hit.openingHours } : {}),
+            ...(hit.osmId ? { osmId: hit.osmId } : {}),
+          }
+        : { name: a.placeName, lat: a.lat, lon: a.lon, verified: false },
+      start: a.start,
+      durationMin: a.durationMin,
+      indoor: a.indoor,
+      priority: a.priority as 1 | 2 | 3,
+      description: a.description,
+      ...(a.tips ? { tips: a.tips } : {}),
+    });
+  }
+  activities.sort((x, y) => x.start.localeCompare(y.start));
+
+  const day: Day = { date: b.date, city: b.city, activities };
+  return Response.json({ day });
 }

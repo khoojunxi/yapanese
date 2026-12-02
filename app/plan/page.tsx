@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import PlanStart from "@/components/PlanStart";
+import PlanWizard from "@/components/PlanWizard";
 
 export default function Page() {
   return (
     <Suspense fallback={<div className="min-h-screen" />}>
-      <PlanStart />
+      <PlanWizard />
     </Suspense>
   );
 }

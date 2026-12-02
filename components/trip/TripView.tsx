@@ -31,7 +31,7 @@ const TripMap = dynamic(() => import("./TripMap"), { ssr: false, loading: MapLoa
 
 const PACE_LABEL = { relaxed: "Relaxed pace", normal: "Normal pace", packed: "Packed pace" };
 
-export default function TripView({ trip: original }: { trip: Trip }) {
+export default function TripView({ trip: original, onSave }: { trip: Trip; onSave?: (trip: Trip) => void }) {
   const [saved, setSaved] = useState(original);
   const [preview, setPreview] = useState<SimResult | null>(null);
   // While a simulation is shown, the page displays the simulated trip.
@@ -54,6 +54,7 @@ export default function TripView({ trip: original }: { trip: Trip }) {
     if (!result || !result.changes.length) return;
     setHistory((h) => [...h, saved].slice(-HISTORY_LIMIT));
     setSaved(result.trip);
+    onSave?.(result.trip); // real trips: keep the change on this device
     setChanges(result.changes);
     flash(result.changes.flatMap((c) => c.activityIds));
   }
@@ -81,6 +82,7 @@ export default function TripView({ trip: original }: { trip: Trip }) {
     if (!prev) return;
     setHistory((h) => h.slice(0, -1));
     setSaved(prev);
+    onSave?.(prev);
     setChanges([]);
     setFlashIds([]);
   }
@@ -144,7 +146,7 @@ export default function TripView({ trip: original }: { trip: Trip }) {
       <header className="rounded-3xl bg-teal-800 p-6 text-white sm:p-8">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{prefs.destination}</h1>
         <p className="mt-2 text-xl text-teal-50">
-          {dateRange(prefs.startDate, prefs.endDate)} · {trip.days.length} days
+          {dateRange(prefs.startDate, prefs.endDate)} · {trip.days.length} {trip.days.length === 1 ? "day" : "days"}
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-base">
           <span className="rounded-full bg-white/15 px-3 py-1">
