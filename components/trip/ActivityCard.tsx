@@ -63,6 +63,7 @@ export interface ActivityCardProps {
   replacedTitle?: string; // the original stop this Plan B replaced
   onHover: (id: string | null) => void;
   onUseBackup: (kind: PlanBKind) => void;
+  canChange?: boolean; // false while a simulation is on screen
 }
 
 export default function ActivityCard({
@@ -76,6 +77,7 @@ export default function ActivityCard({
   replacedTitle,
   onHover,
   onUseBackup,
+  canChange = true,
 }: ActivityCardProps) {
   const reduce = useReducedMotion();
   const backups = KIND_ORDER.filter((k) => a.planB?.[k]);
@@ -169,7 +171,7 @@ export default function ActivityCard({
                 >
                   Directions ↗
                 </a>
-                {backups.length > 0 && (
+                {backups.length > 0 && canChange && (
                   <button
                     type="button"
                     onClick={() => {

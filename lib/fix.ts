@@ -32,7 +32,7 @@ export function canFix(trip: Trip, issue: HealthIssue): boolean {
   return true;
 }
 
-function restBreak(trip: Trip, dayIndex: number, at: string): Activity {
+export function restBreak(trip: Trip, dayIndex: number, at: string): Activity {
   const day = trip.days[dayIndex];
   const before = [...day.activities].reverse().find((a) => toMinutes(a.start) <= toMinutes(at));
   const near = before ?? day.activities[0];
@@ -49,18 +49,18 @@ function restBreak(trip: Trip, dayIndex: number, at: string): Activity {
   };
 }
 
-type Starts = Map<string, string>;
-const startsOf = (trip: Trip, dayIndex: number): Starts =>
+export type Starts = Map<string, string>;
+export const startsOf = (trip: Trip, dayIndex: number): Starts =>
   new Map(trip.days[dayIndex].activities.map((a) => [a.id, a.start]));
 
 /** Stops (other than `except`) whose start time changed, e.g. pushed later by cascade(). */
-function movedSince(trip: Trip, dayIndex: number, before: Starts, except: string[]): Activity[] {
+export function movedSince(trip: Trip, dayIndex: number, before: Starts, except: string[]): Activity[] {
   return trip.days[dayIndex].activities.filter(
     (a) => !except.includes(a.id) && before.has(a.id) && before.get(a.id) !== a.start
   );
 }
 
-function knockOn(moved: Activity[]): string {
+export function knockOn(moved: Activity[]): string {
   if (!moved.length) return "";
   if (moved.length === 1) return `; ${moved[0].title} now starts at ${clock(moved[0].start)}`;
   return `; ${moved.length} later stops moved back`;

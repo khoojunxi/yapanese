@@ -49,6 +49,7 @@ export interface HealthPanelProps {
   canUndo: boolean;
   onUndo: () => void;
   onShowDay: (dayIndex: number) => void;
+  locked?: boolean; // a simulation is on screen: no fixing until it's kept or cancelled
 }
 
 export default function HealthPanel({
@@ -61,10 +62,11 @@ export default function HealthPanel({
   canUndo,
   onUndo,
   onShowDay,
+  locked = false,
 }: HealthPanelProps) {
   const { score, issues } = report;
   const reds = issues.filter((i) => i.severity === "red").length;
-  const fixable = issues.filter((i) => canFix(trip, i)).length;
+  const fixable = locked ? 0 : issues.filter((i) => canFix(trip, i)).length;
 
   return (
     <section aria-labelledby="health-title" className="mt-6 rounded-3xl border border-teal-900/10 bg-white p-5 shadow-sm sm:p-6">
@@ -138,7 +140,7 @@ export default function HealthPanel({
           {issues.map((i) => {
             const s = SEVERITY_STYLE[i.severity];
             const fix = describeFix(trip, i);
-            const fixNow = canFix(trip, i);
+            const fixNow = !locked && canFix(trip, i);
             return (
               <li key={i.id} className={`rounded-2xl border-l-8 ${s.border} bg-stone-50 px-4 py-4`}>
                 <span className="flex flex-wrap items-center gap-2">
