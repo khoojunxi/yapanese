@@ -1,4 +1,4 @@
-import type { Activity, HourWeather, PlanBKind } from "@/lib/types";
+import type { Activity, HealthIssue, HourWeather, PlanBKind, RuleId } from "@/lib/types";
 import { duration, rainChance, timeRange, weatherIcon } from "@/lib/format";
 import { mapsLink } from "@/lib/travel";
 
@@ -7,6 +7,15 @@ const BACKUP_LABEL: Record<PlanBKind, string> = {
   closed: "🚫 Closed",
   tired: "😮‍💨 Tired",
   late: "⏰ Late",
+};
+
+const ISSUE_LABEL: Partial<Record<RuleId, string>> = {
+  CLOSED: "🚫 Closed then",
+  RAIN_OUTDOOR: "🌧️ Rain likely",
+  TIGHT_TRANSFER: "⏱️ Not enough time to get here",
+  LATE_RETURN: "🌙 Ends late",
+  EARLY_START: "⏰ Starts early",
+  HEAT: "🥵 Very hot",
 };
 
 function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "teal" | "amber" | "red" }) {
@@ -27,13 +36,16 @@ export interface ActivityCardProps {
   activity: Activity;
   number: number;
   weather?: HourWeather;
+  issues?: HealthIssue[];
   active: boolean;
   onHover: (id: string | null) => void;
 }
 
-export default function ActivityCard({ activity: a, number, weather, active, onHover }: ActivityCardProps) {
+export default function ActivityCard({ activity: a, number, weather, issues = [], active, onHover }: ActivityCardProps) {
   const rain = rainChance(weather);
   const backups = (Object.keys(a.planB ?? {}) as PlanBKind[]).filter((k) => a.planB?.[k]);
+  const hasRed = issues.some((i) => i.severity === "red");
+  const idleBorder = hasRed ? "border-red-300" : issues.length ? "border-orange-300" : "border-teal-900/10";
 
   return (
     <article
@@ -42,7 +54,7 @@ export default function ActivityCard({ activity: a, number, weather, active, onH
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(a.id)}
       className={`scroll-mt-24 rounded-3xl border bg-white p-5 shadow-sm transition sm:p-6 ${
-        active ? "border-amber-400 ring-4 ring-amber-200/60" : "border-teal-900/10"
+        active ? "border-amber-400 ring-4 ring-amber-200/60" : idleBorder
       }`}
     >
       <div className="flex items-start gap-4">
@@ -67,6 +79,13 @@ export default function ActivityCard({ activity: a, number, weather, active, onH
           )}
 
           <div className="mt-3 flex flex-wrap gap-2">
+            {issues.map((i) =>
+              ISSUE_LABEL[i.rule] ? (
+                <Chip key={i.id} tone={i.severity === "red" ? "red" : "amber"}>
+                  {ISSUE_LABEL[i.rule]}
+                </Chip>
+              ) : null
+            )}
             <Chip>{a.indoor ? "🏠 Indoor" : "🌳 Outdoor"}</Chip>
             {weather && (
               <Chip tone={rain !== undefined && rain >= 60 && !a.indoor ? "red" : "plain"}>

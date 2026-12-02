@@ -2,11 +2,15 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
-import type { Trip } from "@/lib/types";
+import { useMemo, useState } from "react";
+import type { HealthIssue, Severity, Trip } from "@/lib/types";
 import { dateRange, daySummary, shortDate, weatherAt } from "@/lib/format";
+import { checkTrip } from "@/lib/health";
 import { travelLeg } from "@/lib/travel";
 import ActivityCard from "./ActivityCard";
+import HealthPanel, { SEVERITY_STYLE } from "./HealthPanel";
+
+const SEVERITY_RANK: Record<Severity, number> = { red: 0, orange: 1, yellow: 2 };
 
 function MapLoading() {
   return (
@@ -28,10 +32,30 @@ export default function TripView({ trip }: { trip: Trip }) {
   const day = trip.days[dayIndex];
   const summary = daySummary(trip, day.date);
   const { prefs } = trip;
+  // checkedAt is fixed so the server and browser render the same report.
+  const report = useMemo(() => checkTrip(trip, trip.createdAt), [trip]);
+
+  function worstOnDay(i: number): Severity | null {
+    const found = report.issues.filter((x) => x.dayIndex === i);
+    if (!found.length) return null;
+    return found.reduce((w, x) => (SEVERITY_RANK[x.severity] < SEVERITY_RANK[w] ? x.severity : w), found[0].severity);
+  }
 
   function selectFromMap(id: string) {
     setActiveId(id);
     document.getElementById(`act-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function showIssue(issue: HealthIssue) {
+    setDayIndex(issue.dayIndex);
+    setActiveId(issue.activityId ?? null);
+    // Wait one frame so the chosen day's cards are on the page.
+    requestAnimationFrame(() => {
+      const target = issue.activityId
+        ? document.getElementById(`act-${issue.activityId}`)
+        : document.getElementById("day-plan");
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   const map = (
@@ -81,10 +105,14 @@ export default function TripView({ trip }: { trip: Trip }) {
         </div>
       </header>
 
+      <HealthPanel trip={trip} report={report} onShow={showIssue} />
+
       {/* Day tabs */}
       <div className="sticky top-0 z-[500] -mx-4 mt-6 bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Trip days">
-          {trip.days.map((d, i) => (
+          {trip.days.map((d, i) => {
+            const worst = worstOnDay(i);
+            return (
             <button
               key={d.date}
               role="tab"
@@ -99,18 +127,27 @@ export default function TripView({ trip }: { trip: Trip }) {
                   : "border-teal-200 bg-white text-teal-900 hover:border-teal-500"
               }`}
             >
-              <span className="block text-lg font-bold leading-tight">Day {i + 1}</span>
+              <span className="flex items-center gap-1.5 text-lg font-bold leading-tight">
+                Day {i + 1}
+                {worst && (
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ring-2 ring-white ${SEVERITY_STYLE[worst].dot}`}
+                    title={`${SEVERITY_STYLE[worst].label} on this day`}
+                  />
+                )}
+              </span>
               <span className={`block text-sm ${i === dayIndex ? "text-teal-50" : "text-teal-900/70"}`}>
                 {shortDate(d.date)}
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[3fr_2fr]">
         {/* Timeline */}
-        <section aria-label={`Day ${dayIndex + 1} plan`}>
+        <section id="day-plan" className="scroll-mt-24" aria-label={`Day ${dayIndex + 1} plan`}>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-3xl font-bold text-teal-950">
@@ -147,6 +184,7 @@ export default function TripView({ trip }: { trip: Trip }) {
                     activity={a}
                     number={i + 1}
                     weather={weatherAt(trip, day.date, a.start)}
+                    issues={report.issues.filter((x) => x.activityId === a.id)}
                     active={a.id === activeId}
                     onHover={setActiveId}
                   />

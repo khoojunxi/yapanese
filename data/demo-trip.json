@@ -420,7 +420,7 @@
             "verified": true,
             "openingHours": "09:00-17:00"
           },
-          "start": "12:00",
+          "start": "12:15",
           "durationMin": 90,
           "indoor": false,
           "priority": 2,

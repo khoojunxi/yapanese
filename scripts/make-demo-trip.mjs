@@ -142,7 +142,7 @@ const days = [
         "Most stalls close by early afternoon. Bring cash.",
         rain("d3a1-rain", "Tsukiji Hongwanji Temple & café", PL.tsukijihongwanji,
           "A striking Indian-style temple next to the market, with an indoor café serving a famous breakfast set.", "food", 90)),
-      A("d3a2", "12:00", 90, "Hama-rikyu Gardens and matcha teahouse", "sight", false, 2, PL.hamarikyu,
+      A("d3a2", "12:15", 90, "Hama-rikyu Gardens and matcha teahouse", "sight", false, 2, PL.hamarikyu,
         "A former shogun garden by the sea, with green tea and a sweet at the teahouse on the pond.",
         undefined,
         {
