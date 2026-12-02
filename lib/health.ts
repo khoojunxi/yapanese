@@ -61,7 +61,7 @@ function rainPercent(h: HourWeather): number {
 /** The activity a "drop" fix should remove: lowest priority, then the latest. */
 export function dropCandidate(day: Day): Activity | undefined {
   return sorted(day)
-    .filter((a) => a.kind !== "hotel")
+    .filter((a) => a.kind !== "hotel" && a.kind !== "rest")
     .reduce<Activity | undefined>((worst, a) => {
       if (!worst) return a;
       if (a.priority > worst.priority) return a;
@@ -70,13 +70,26 @@ export function dropCandidate(day: Day): Activity | undefined {
     }, undefined);
 }
 
+const DEFAULT_REASON: Record<RuleId, string> = {
+  CLOSED: "closed then",
+  RAIN_OUTDOOR: "rain likely",
+  TIGHT_TRANSFER: "more time to get there",
+  HOLIDAY: "public holiday",
+  OVERLOADED_DAY: "day was too full",
+  NO_REST: "midday break",
+  LATE_RETURN: "day ended too late",
+  EARLY_START: "day started too early",
+  HEAT: "too hot at midday",
+};
+
 function issue(
   rule: RuleId,
   severity: Severity,
   dayIndex: number,
   message: string,
   activityId?: string,
-  fix?: FixAction
+  fix?: FixAction,
+  reason: string = DEFAULT_REASON[rule]
 ): HealthIssue {
   return {
     id: `${rule}-${dayIndex}${activityId ? `-${activityId}` : ""}`,
@@ -84,6 +97,7 @@ function issue(
     severity,
     dayIndex,
     message,
+    reason,
     ...(activityId ? { activityId } : {}),
     ...(fix ? { fix } : {}),
   };
@@ -112,7 +126,10 @@ function checkClosed(trip: Trip, day: Day, dayIndex: number): HealthIssue[] {
     const message = openToday.length
       ? `${a.place.name} may be closed during your visit (${clock(a.start)}). Opening hours: ${raw}.`
       : `${a.place.name} is closed on ${shortDate(day.date)}.`;
-    out.push(issue("CLOSED", "red", dayIndex, message, a.id, { type: "useAlt", activityId: a.id, kind: "closed" }));
+    const reason = openToday.length ? "closed during the visit" : `closed on ${shortDate(day.date)}`;
+    out.push(
+      issue("CLOSED", "red", dayIndex, message, a.id, { type: "useAlt", activityId: a.id, kind: "closed" }, reason)
+    );
   }
   return out;
 }
@@ -130,11 +147,15 @@ function checkRain(trip: Trip, day: Day, dayIndex: number): HealthIssue[] {
     const at = clock(worst.time.slice(11, 16));
     const chance = worst.precipProb !== undefined ? `${pct}% chance of rain` : "rain";
     out.push(
-      issue("RAIN_OUTDOOR", severity, dayIndex, `${chance} at ${at} during ${a.title} (outdoors).`, a.id, {
-        type: "useAlt",
-        activityId: a.id,
-        kind: "rain",
-      })
+      issue(
+        "RAIN_OUTDOOR",
+        severity,
+        dayIndex,
+        `${chance} at ${at} during ${a.title} (outdoors).`,
+        a.id,
+        { type: "useAlt", activityId: a.id, kind: "rain" },
+        worst.precipProb !== undefined ? `${pct}% rain at ${at}` : `rain at ${at}`
+      )
     );
   }
   return out;
@@ -150,6 +171,7 @@ function checkTransfers(trip: Trip, day: Day, dayIndex: number): HealthIssue[] {
     const leg = travelLeg(a.place, b.place, trip.prefs.pace);
     const gap = startMin(b) - endMin(a);
     if (gap >= leg.minutes + TRANSFER_BUFFER) continue;
+    if (leg.km < 0.05 && gap >= 0) continue; // same place (e.g. rest in the lunch café): no travel needed
 
     const severity: Severity = gap < leg.minutes ? "red" : "orange";
     const newStart = Math.ceil((endMin(a) + leg.minutes + TRANSFER_BUFFER) / 5) * 5;
@@ -196,7 +218,7 @@ export function walkingKm(trip: Trip, day: Day): number {
 
 function checkOverloaded(trip: Trip, day: Day, dayIndex: number): HealthIssue[] {
   const { maxActivitiesPerDay, maxWalkKmPerDay } = trip.prefs;
-  const count = day.activities.length;
+  const count = day.activities.filter((a) => a.kind !== "rest").length; // rest breaks aren't stops
   const km = walkingKm(trip, day);
   if (count <= maxActivitiesPerDay && km <= maxWalkKmPerDay) return [];
   const drop = dropCandidate(day);

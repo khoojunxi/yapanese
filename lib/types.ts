@@ -94,6 +94,7 @@ export interface HealthIssue {
   dayIndex: number;
   activityId?: string;
   message: string; // human-readable, outputLang
+  reason?: string; // short form for the "What changed" list, e.g. "75% rain at 2:00 pm"
   fix?: FixAction; // what "Fix" will do; undefined = advice only
 }
 

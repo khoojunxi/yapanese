@@ -1,16 +1,21 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { HealthIssue, Severity, Trip } from "@/lib/types";
 import { dateRange, daySummary, shortDate, weatherAt } from "@/lib/format";
+import { applyFix, fixAll, type Change, type FixResult } from "@/lib/fix";
 import { checkTrip } from "@/lib/health";
+import { findActivity } from "@/lib/planb";
 import { travelLeg } from "@/lib/travel";
 import ActivityCard from "./ActivityCard";
 import HealthPanel, { SEVERITY_STYLE } from "./HealthPanel";
 
 const SEVERITY_RANK: Record<Severity, number> = { red: 0, orange: 1, yellow: 2 };
+const HISTORY_LIMIT = 10;
+const FLASH_MS = 2600;
 
 function MapLoading() {
   return (
@@ -24,10 +29,38 @@ const TripMap = dynamic(() => import("./TripMap"), { ssr: false, loading: MapLoa
 
 const PACE_LABEL = { relaxed: "Relaxed pace", normal: "Normal pace", packed: "Packed pace" };
 
-export default function TripView({ trip }: { trip: Trip }) {
+export default function TripView({ trip: original }: { trip: Trip }) {
+  const [trip, setTrip] = useState(original);
+  const [history, setHistory] = useState<Trip[]>([]);
+  const [changes, setChanges] = useState<Change[]>([]);
+  const [flashIds, setFlashIds] = useState<string[]>([]);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dayIndex, setDayIndex] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(false);
+
+  function commit(result: FixResult | null) {
+    if (!result || !result.changes.length) return;
+    setHistory((h) => [...h, trip].slice(-HISTORY_LIMIT));
+    setTrip(result.trip);
+    setChanges(result.changes);
+    setFlashIds(result.changes.flatMap((c) => c.activityIds));
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlashIds([]), FLASH_MS);
+  }
+
+  function undo() {
+    const prev = history[history.length - 1];
+    if (!prev) return;
+    setHistory((h) => h.slice(0, -1));
+    setTrip(prev);
+    setChanges([]);
+    setFlashIds([]);
+  }
+
+  function titleOf(id?: string) {
+    return id ? findActivity(original, id)?.activity.title : undefined;
+  }
 
   const day = trip.days[dayIndex];
   const summary = daySummary(trip, day.date);
@@ -105,7 +138,23 @@ export default function TripView({ trip }: { trip: Trip }) {
         </div>
       </header>
 
-      <HealthPanel trip={trip} report={report} onShow={showIssue} />
+      <HealthPanel
+        trip={trip}
+        report={report}
+        onShow={showIssue}
+        onFix={(issue) => commit(applyFix(trip, issue))}
+        onFixAll={() => commit(fixAll(trip))}
+        changes={changes}
+        canUndo={history.length > 0}
+        onUndo={undo}
+        onShowDay={(i) => {
+          setDayIndex(i);
+          setActiveId(null);
+          requestAnimationFrame(() =>
+            document.getElementById("day-plan")?.scrollIntoView({ behavior: "smooth", block: "start" })
+          );
+        }}
+      />
 
       {/* Day tabs */}
       <div className="sticky top-0 z-[500] -mx-4 mt-6 bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
@@ -175,17 +224,27 @@ export default function TripView({ trip }: { trip: Trip }) {
           )}
 
           <ol className="mt-5">
+            <AnimatePresence initial={false} mode="popLayout">
             {day.activities.map((a, i) => {
               const next = day.activities[i + 1];
               const leg = next ? travelLeg(a.place, next.place, prefs.pace) : null;
               return (
-                <li key={a.id}>
+                <motion.li
+                  key={a.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                >
                   <ActivityCard
                     activity={a}
                     number={i + 1}
                     weather={weatherAt(trip, day.date, a.start)}
                     issues={report.issues.filter((x) => x.activityId === a.id)}
                     active={a.id === activeId}
+                    flash={flashIds.includes(a.id)}
+                    replacedTitle={titleOf(a.replacedFrom)}
                     onHover={setActiveId}
                   />
                   {leg && (
@@ -196,9 +255,10 @@ export default function TripView({ trip }: { trip: Trip }) {
                       <span className="text-base text-teal-900/50"> (estimate)</span>
                     </p>
                   )}
-                </li>
+                </motion.li>
               );
             })}
+            </AnimatePresence>
           </ol>
         </section>
 

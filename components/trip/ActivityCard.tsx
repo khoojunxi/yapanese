@@ -38,10 +38,21 @@ export interface ActivityCardProps {
   weather?: HourWeather;
   issues?: HealthIssue[];
   active: boolean;
+  flash?: boolean; // just changed by a fix: glow amber for a moment
+  replacedTitle?: string; // the original stop this Plan B replaced
   onHover: (id: string | null) => void;
 }
 
-export default function ActivityCard({ activity: a, number, weather, issues = [], active, onHover }: ActivityCardProps) {
+export default function ActivityCard({
+  activity: a,
+  number,
+  weather,
+  issues = [],
+  active,
+  flash = false,
+  replacedTitle,
+  onHover,
+}: ActivityCardProps) {
   const rain = rainChance(weather);
   const backups = (Object.keys(a.planB ?? {}) as PlanBKind[]).filter((k) => a.planB?.[k]);
   const hasRed = issues.some((i) => i.severity === "red");
@@ -53,9 +64,9 @@ export default function ActivityCard({ activity: a, number, weather, issues = []
       onMouseEnter={() => onHover(a.id)}
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(a.id)}
-      className={`scroll-mt-24 rounded-3xl border bg-white p-5 shadow-sm transition sm:p-6 ${
-        active ? "border-amber-400 ring-4 ring-amber-200/60" : idleBorder
-      }`}
+      className={`scroll-mt-24 rounded-3xl border p-5 shadow-sm transition-colors duration-700 sm:p-6 ${
+        flash ? "bg-amber-50" : "bg-white"
+      } ${active || flash ? "border-amber-400 ring-4 ring-amber-200/60" : idleBorder}`}
     >
       <div className="flex items-start gap-4">
         <span
@@ -67,6 +78,12 @@ export default function ActivityCard({ activity: a, number, weather, issues = []
           {number}
         </span>
         <div className="min-w-0 flex-1">
+          {(flash || replacedTitle) && (
+            <p className="mb-1 flex flex-wrap gap-2">
+              {flash && <Chip tone="amber">✨ Just changed</Chip>}
+              {replacedTitle && <Chip tone="teal">🔁 Plan B · instead of {replacedTitle}</Chip>}
+            </p>
+          )}
           <p className="text-lg font-semibold text-teal-800">
             {timeRange(a.start, a.durationMin)}
             <span className="font-normal text-teal-900/60"> · {duration(a.durationMin)}</span>
