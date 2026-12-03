@@ -53,6 +53,10 @@ export default function LandingHero() {
       await new Promise((r) => setTimeout(r, 1400));
     }
     router.push(`/plan?to=${encodeURIComponent(place)}`);
+    // Next.js keeps this page alive in the background; reset it so it isn't stuck on
+    // "Finding it…" (and still pointing at the old city) when you come back.
+    setBusy(false);
+    setTarget(null);
   }
 
   return (

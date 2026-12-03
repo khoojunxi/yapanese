@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import FreshOnNavigate from "@/components/FreshOnNavigate";
 import StoredTrip from "@/components/trip/StoredTrip";
 import TripView from "@/components/trip/TripView";
 import { getTrip } from "@/lib/trips";
@@ -19,10 +20,12 @@ function TripScreen({ id }: { id: string }) {
 
 export default function Page({ params }: PageProps<"/trip/[id]">) {
   return (
-    <Suspense fallback={<TripLoading />}>
-      {params.then(({ id }) => (
-        <TripScreen id={id} />
-      ))}
-    </Suspense>
+    <FreshOnNavigate>
+      <Suspense fallback={<TripLoading />}>
+        {params.then(({ id }) => (
+          <TripScreen id={id} />
+        ))}
+      </Suspense>
+    </FreshOnNavigate>
   );
 }

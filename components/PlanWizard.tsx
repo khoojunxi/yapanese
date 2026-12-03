@@ -194,7 +194,19 @@ function prefsFrom(d: Draft): TripPrefs {
 
 // ---------- the wizard ----------
 
+/**
+ * Next.js keeps visited pages alive in the background (React Activity), so without a key
+ * the form would come back showing old answers (e.g. "Seoul" after picking Osaka).
+ * A new key on every fresh visit, or a new city from the home page, starts the form fresh;
+ * browser Back still restores it.
+ */
 export default function PlanWizard() {
+  const { bfcacheId } = useRouter();
+  const to = useSearchParams().get("to") ?? "";
+  return <PlanWizardForm key={`${bfcacheId}:${to}`} />;
+}
+
+function PlanWizardForm() {
   // Reads the saved draft and today's date, so render only in the browser.
   use(browser("The trip draft is saved in localStorage."));
   const router = useRouter();
