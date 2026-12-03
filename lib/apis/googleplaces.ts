@@ -77,6 +77,9 @@ export function periodsToOpeningHours(periods: GPeriod[] | undefined): string | 
 
 const cache = new Map<string, PlaceHit | null>();
 
+/** Why the last lookup failed, for troubleshooting (never includes the key). */
+export let lastGoogleStatus = "not used yet";
+
 export function hasGoogleKey(): boolean {
   return !!process.env.GOOGLE_MAPS_API_KEY;
 }
@@ -90,7 +93,10 @@ export async function findPlace(
   maxKm = 60
 ): Promise<PlaceHit | null> {
   const key = process.env.GOOGLE_MAPS_API_KEY;
-  if (!key) return null;
+  if (!key) {
+    lastGoogleStatus = "no key on the server (GOOGLE_MAPS_API_KEY)";
+    return null;
+  }
   const query = `${name}, ${city}`;
   const cacheKey = `${query}|${countryCode}`.toLowerCase();
   if (cache.has(cacheKey)) return cache.get(cacheKey)!;
@@ -110,6 +116,7 @@ export async function findPlace(
       signal: AbortSignal.timeout(8000),
     });
     if (res.ok) {
+      lastGoogleStatus = "ok";
       const data = (await res.json()) as { places?: GPlace[] };
       const p = data.places?.[0];
       const lat = p?.location?.latitude;
@@ -128,10 +135,13 @@ export async function findPlace(
       }
     } else {
       // Don't cache failures like quota or a bad key, so a fixed key works straight away.
-      console.warn(`Google Places: HTTP ${res.status}`);
+      const detail = (await res.json().catch(() => null)) as { error?: { status?: string; message?: string } } | null;
+      lastGoogleStatus = `Google said HTTP ${res.status} ${detail?.error?.status ?? ""}: ${(detail?.error?.message ?? "").slice(0, 200)}`;
+      console.warn(`Google Places: ${lastGoogleStatus}`);
       return null;
     }
   } catch {
+    lastGoogleStatus = "could not reach Google (network/timeout)";
     return null;
   }
   cache.set(cacheKey, hit);

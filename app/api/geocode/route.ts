@@ -3,7 +3,7 @@
 // Returns { place } or { place: null } when it isn't found or there's no key.
 
 import type { NextRequest } from "next/server";
-import { findPlace } from "@/lib/apis/googleplaces";
+import { findPlace, lastGoogleStatus } from "@/lib/apis/googleplaces";
 
 export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams;
@@ -16,5 +16,6 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "q, city, lat and lon are required" }, { status: 400 });
   }
   const place = await findPlace(q, city, { lat, lon }, cc);
-  return Response.json({ place });
+  // "status" says why a lookup failed (no key, API not enabled, billing...). It never contains the key.
+  return Response.json({ place, status: lastGoogleStatus });
 }
