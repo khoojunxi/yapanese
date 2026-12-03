@@ -33,6 +33,7 @@ export interface GenerateDayRequest {
   date: string;
   city: string;
   centre: { lat: number; lon: number };
+  avoid?: string[]; // places already used on other days
 }
 
 /** Response from GET /api/context. */

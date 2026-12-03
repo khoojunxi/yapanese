@@ -271,27 +271,33 @@ export default function PlanWizard() {
     const prior = retryOnly ? pendingDays.current : null;
     if (prior) prior.forEach((d, i) => (results[i] = d));
 
-    await Promise.all(
-      dates.map(async (date, i) => {
-        if (retryOnly && !retryOnly.includes(i)) return;
-        set({ status: state.status.map((s, j) => (j === i ? "planning" : s)) });
-        const r = await fetchDay({
-          prefs,
-          dayIndex: i,
-          totalDays: dates.length,
-          date,
-          city: ctx.city!.name,
-          centre: { lat: ctx.city!.lat, lon: ctx.city!.lon },
-        });
-        if (r.day) {
-          results[i] = r.day;
-          set({ status: state.status.map((s, j) => (j === i ? "done" : s)) });
-        } else {
-          set({ status: state.status.map((s, j) => (j === i ? "failed" : s)) });
-          if (r.code === "no_key" || r.code === "quota") set({ fatal: r.error ?? "The trip planner isn't available." });
-        }
-      })
-    );
+    // One day after another, so each day knows which places are already used
+    // (planning all days at once gave every day the same famous sights).
+    for (const [i, date] of dates.entries()) {
+      if (retryOnly && !retryOnly.includes(i)) continue;
+      if (state.fatal) break;
+      set({ status: state.status.map((s, j) => (j === i ? "planning" : s)) });
+      const avoid = results.flatMap((d) => d?.activities.map((a) => a.place.name) ?? []);
+      const body: GenerateDayRequest = {
+        prefs,
+        dayIndex: i,
+        totalDays: dates.length,
+        date,
+        city: ctx.city!.name,
+        centre: { lat: ctx.city!.lat, lon: ctx.city!.lon },
+        avoid,
+      };
+      let r = await fetchDay(body);
+      // The AI sometimes gives an unusable answer; quietly try once more before showing a problem.
+      if (!r.day && r.code !== "no_key" && r.code !== "quota") r = await fetchDay(body);
+      if (r.day) {
+        results[i] = r.day;
+        set({ status: state.status.map((s, j) => (j === i ? "done" : s)) });
+      } else {
+        set({ status: state.status.map((s, j) => (j === i ? "failed" : s)) });
+        if (r.code === "no_key" || r.code === "quota") set({ fatal: r.error ?? "The trip planner isn't available." });
+      }
+    }
     pendingDays.current = results;
 
     if (state.fatal) return;

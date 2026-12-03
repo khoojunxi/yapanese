@@ -5,7 +5,8 @@ import { z } from "zod";
 import { chatJSON, LLMError, LLM_ERROR_TEXT } from "@/lib/llm";
 import { geocodePlace } from "@/lib/apis/nominatim";
 import { LANG_NAME } from "@/lib/plan";
-import type { Activity, Day } from "@/lib/types";
+import type { Activity, Day, Trip, TripPrefs } from "@/lib/types";
+import { cascade } from "@/lib/planb";
 
 const ActivityOut = z.object({
   title: z.string().min(1).max(140),
@@ -41,6 +42,7 @@ const RequestBody = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   city: z.string().min(1).max(120),
   centre: z.object({ lat: z.number(), lon: z.number() }),
+  avoid: z.array(z.string().max(140)).max(120).optional(),
 });
 
 function systemPrompt(lang: string) {
@@ -48,8 +50,11 @@ function systemPrompt(lang: string) {
 Return ONLY valid JSON matching the schema. No markdown.
 Rules:
 - Respect: earliestStart, latestEnd, maxActivitiesPerDay, maxWalkKmPerDay, middayRest, diet.
-- Group activities that are geographically close; avoid zig-zagging across the city.
-- Mark each activity indoor true/false honestly.
+- Never plan more stops than maxActivitiesPerDay (meals count as stops).
+- Keep the whole day in one area: every stop within about 3 km of the others. No long trips to the edge of the city.
+- Every stop must be a real, specific, named place that exists on a map. For meals, name a real restaurant, food hall or market (not "a ramen shop").
+- Mark each activity indoor true/false honestly. Restaurants and food halls are indoor.
+- Leave real travel time between stops (at least 15 minutes, more if they are far apart).
 - priority 1 = the reason to visit this city; 3 = easy to skip.
 - Give approximate lat/lon; they will be verified separately.
 - Do not invent ticket prices, visa rules or exact opening hours.
@@ -77,7 +82,23 @@ function userPrompt(b: z.infer<typeof RequestBody>) {
       interests: prefs.interests,
     },
     includeMeals: "Include lunch as a food stop that suits the diet.",
+    alreadyPlannedOnOtherDays: b.avoid?.length
+      ? `Do NOT use any of these places again (they are on other days): ${b.avoid.join("; ")}`
+      : undefined,
   });
+}
+
+/** If the AI planned too many stops, drop the least important (latest first), keeping meals. */
+function fitToLimit<T extends { priority: number; start: string; kind: string }>(list: T[], max: number): T[] {
+  const kept = [...list];
+  while (kept.length > Math.max(1, max)) {
+    const victim = [...kept]
+      .filter((a) => a.kind !== "food")
+      .sort((x, y) => y.priority - x.priority || y.start.localeCompare(x.start))[0];
+    if (!victim) break;
+    kept.splice(kept.indexOf(victim), 1);
+  }
+  return kept;
 }
 
 export async function POST(request: Request) {
@@ -96,7 +117,10 @@ export async function POST(request: Request) {
 
   const stamp = Date.now().toString(36);
   const activities: Activity[] = [];
-  for (const [i, a] of out.activities.slice(0, Math.max(b.prefs.maxActivitiesPerDay + 1, 3)).entries()) {
+  // Belt and braces: drop anything the AI repeated from another day.
+  const used = new Set((b.avoid ?? []).map((n) => n.trim().toLowerCase()));
+  const fresh = out.activities.filter((a) => !used.has(a.placeName.trim().toLowerCase()));
+  for (const [i, a] of fitToLimit(fresh.length ? fresh : out.activities, b.prefs.maxActivitiesPerDay).entries()) {
     // Real data checks the facts: confirm the place on OpenStreetMap.
     const hit = await geocodePlace(a.placeName, b.city, b.centre);
     activities.push({
@@ -117,7 +141,8 @@ export async function POST(request: Request) {
         : { name: a.placeName, lat: a.lat, lon: a.lon, verified: false },
       start: a.start,
       durationMin: a.durationMin,
-      indoor: a.indoor,
+      // A restaurant is indoors unless it's a market, street or stall.
+      indoor: a.kind === "food" && !/market|street|stall|yatai|alley/i.test(`${a.title} ${a.placeName}`) ? true : a.indoor,
       priority: a.priority as 1 | 2 | 3,
       description: a.description,
       ...(a.tips ? { tips: a.tips } : {}),
@@ -126,5 +151,8 @@ export async function POST(request: Request) {
   activities.sort((x, y) => x.start.localeCompare(y.start));
 
   const day: Day = { date: b.date, city: b.city, activities };
-  return Response.json({ day });
+  // Make room to travel between stops (estimate + 10 min), pushing later stops back.
+  const draft = { prefs: b.prefs as unknown as TripPrefs, days: [day] } as Trip;
+  cascade(draft, 0);
+  return Response.json({ day: draft.days[0] });
 }
