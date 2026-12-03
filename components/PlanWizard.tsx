@@ -301,13 +301,13 @@ function PlanWizardForm() {
       };
       let r = await fetchDay(body);
       // The AI sometimes gives an unusable answer; quietly try once more before showing a problem.
-      if (!r.day && r.code !== "no_key" && r.code !== "quota") r = await fetchDay(body);
+      if (!r.day && r.code !== "no_key" && r.code !== "bad_key" && r.code !== "quota") r = await fetchDay(body);
       if (r.day) {
         results[i] = r.day;
         set({ status: state.status.map((s, j) => (j === i ? "done" : s)) });
       } else {
         set({ status: state.status.map((s, j) => (j === i ? "failed" : s)) });
-        if (r.code === "no_key" || r.code === "quota") set({ fatal: r.error ?? "The trip planner isn't available." });
+        if (r.code === "no_key" || r.code === "bad_key" || r.code === "quota") set({ fatal: r.error ?? "The trip planner isn't available." });
       }
     }
     pendingDays.current = results;

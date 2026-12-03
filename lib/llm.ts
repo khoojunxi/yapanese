@@ -3,7 +3,7 @@
 
 import type { ZodType } from "zod";
 
-export type LLMErrorCode = "no_key" | "quota" | "rate_limit" | "bad_output" | "network" | "http";
+export type LLMErrorCode = "no_key" | "bad_key" | "quota" | "rate_limit" | "bad_output" | "network" | "http";
 
 export class LLMError extends Error {
   constructor(
@@ -18,6 +18,7 @@ export class LLMError extends Error {
 /** Friendly words for the UI. */
 export const LLM_ERROR_TEXT: Record<LLMErrorCode, string> = {
   no_key: "The trip planner isn't set up yet (missing AI key on the server).",
+  bad_key: "The trip planner's AI key was not accepted. Please check the key on the server.",
   quota: "The AI planner has used up its quota for now. Please try again later.",
   rate_limit: "The AI planner is busy. Please try again in a minute.",
   bad_output: "The AI gave an answer we couldn't use. Please try again.",
@@ -75,7 +76,7 @@ async function chat(messages: ChatMessage[], temperature: number): Promise<strin
       }
       throw new LLMError("rate_limit", LLM_ERROR_TEXT.rate_limit);
     }
-    if (res.status === 401 || res.status === 403) throw new LLMError("no_key", LLM_ERROR_TEXT.no_key);
+    if (res.status === 401 || res.status === 403) throw new LLMError("bad_key", LLM_ERROR_TEXT.bad_key);
     throw new LLMError("http", `${LLM_ERROR_TEXT.http} (HTTP ${res.status})`);
   }
 }

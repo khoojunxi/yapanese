@@ -111,7 +111,7 @@ export async function POST(request: Request) {
     out = await chatJSON(systemPrompt(LANG_NAME[b.prefs.outputLang]), userPrompt(b), DayOut, { temperature: 0.4 });
   } catch (e) {
     const err = e instanceof LLMError ? e : new LLMError("http", LLM_ERROR_TEXT.http);
-    const status = err.code === "no_key" ? 503 : err.code === "rate_limit" ? 429 : 502;
+    const status = err.code === "no_key" || err.code === "bad_key" ? 503 : err.code === "rate_limit" ? 429 : 502;
     return Response.json({ error: err.message, code: err.code }, { status });
   }
 
