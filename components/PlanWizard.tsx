@@ -298,6 +298,7 @@ function PlanWizardForm() {
         city: ctx.city!.name,
         centre: { lat: ctx.city!.lat, lon: ctx.city!.lon },
         avoid,
+        countryCode: ctx.city!.countryCode,
       };
       let r = await fetchDay(body);
       // The AI sometimes gives an unusable answer; quietly try once more before showing a problem.

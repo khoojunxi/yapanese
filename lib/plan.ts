@@ -34,6 +34,7 @@ export interface GenerateDayRequest {
   city: string;
   centre: { lat: number; lon: number };
   avoid?: string[]; // places already used on other days
+  countryCode?: string; // e.g. "JP": Google answers with local names and addresses
 }
 
 /** Response from GET /api/context. */

@@ -21,14 +21,15 @@ export interface TripPrefs {
 
 export interface Place {
   name: string; // display name in outputLang
-  localName?: string; // name in local script (from OSM namedetails)
+  localName?: string; // name in the local language (from Google Places)
   address?: string;
   localAddress?: string; // address in local language, for the driver card
   lat: number;
   lon: number;
-  verified: boolean; // true only if geocoded by Nominatim
-  openingHours?: string; // raw OSM opening_hours string
+  verified: boolean; // true only if found by Google Places (demo places were checked by hand)
+  openingHours?: string; // opening_hours text, e.g. "Tu-Su 09:30-17:00" (converted from Google)
   osmId?: string;
+  placeId?: string; // Google Places id, when verified by Google
 }
 
 export type ActivityKind = "sight" | "food" | "shopping" | "transport" | "rest" | "hotel";

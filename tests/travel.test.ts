@@ -53,10 +53,20 @@ describe("time helpers", () => {
 });
 
 describe("mapsLink", () => {
-  it("builds a transit directions link", () => {
-    const url = mapsLink(sensoji);
+  it("uses coordinates for a checked place", () => {
+    const url = mapsLink({ ...sensoji, name: "Senso-ji", verified: true });
     expect(url).toContain("destination=35.7148%2C139.7967");
     expect(url).toContain("travelmode=transit");
     expect(url).not.toContain("origin=");
+  });
+  it("opens the exact Google place when we have its id", () => {
+    const url = mapsLink({ ...sensoji, name: "Senso-ji", verified: true, placeId: "ChIJ123" });
+    expect(url).toContain("destination=Senso-ji");
+    expect(url).toContain("destination_place_id=ChIJ123");
+  });
+  it("searches by name + city when the location is only a guess", () => {
+    const url = mapsLink({ lat: 3.11, lon: 101.6, name: "Bukit Gasing Forest Park", verified: false }, "Petaling Jaya");
+    expect(url).toContain("destination=Bukit+Gasing+Forest+Park%2C+Petaling+Jaya");
+    expect(url).not.toContain("3.11");
   });
 });

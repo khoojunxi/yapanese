@@ -53,13 +53,23 @@ export function addMinutes(hhmm: string, minutes: number): string {
   return fromMinutes(toMinutes(hhmm) + minutes);
 }
 
-/** Google Maps directions. Without `from`, Maps starts at the phone's location. */
-export function mapsLink(to: Point, from?: Point): string {
-  const params = new URLSearchParams({
-    api: "1",
-    destination: `${to.lat},${to.lon}`,
-    travelmode: "transit",
-  });
-  if (from) params.set("origin", `${from.lat},${from.lon}`);
+type MapsTarget = Point & { name?: string; verified?: boolean; placeId?: string };
+
+/**
+ * Google Maps directions from the phone's current location.
+ * - Google-verified place: opens that exact place (by its place id).
+ * - Not verified: searches by name + city, because our coordinates are only the AI's guess.
+ * - Otherwise: the coordinates.
+ */
+export function mapsLink(to: MapsTarget, city?: string): string {
+  const params = new URLSearchParams({ api: "1", travelmode: "transit" });
+  if (to.placeId && to.name) {
+    params.set("destination", to.name);
+    params.set("destination_place_id", to.placeId);
+  } else if (to.verified === false && to.name) {
+    params.set("destination", city ? `${to.name}, ${city}` : to.name);
+  } else {
+    params.set("destination", `${to.lat},${to.lon}`);
+  }
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }

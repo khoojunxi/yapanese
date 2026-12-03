@@ -6,7 +6,17 @@ import { mapsLink } from "@/lib/travel";
 import { speechLang } from "@/lib/today";
 
 /** Full-screen card to show a taxi driver (SPEC.md 8.5): local name and address, very large. */
-export default function DriverCard({ place, countryCode, onClose }: { place: Place; countryCode: string; onClose: () => void }) {
+export default function DriverCard({
+  place,
+  city,
+  countryCode,
+  onClose,
+}: {
+  place: Place;
+  city?: string;
+  countryCode: string;
+  onClose: () => void;
+}) {
   const local = place.localName || place.name;
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -53,7 +63,7 @@ export default function DriverCard({ place, countryCode, onClose }: { place: Pla
           </button>
         )}
         <a
-          href={mapsLink(place)}
+          href={mapsLink(place, city)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex h-16 items-center justify-center rounded-2xl border-2 border-teal-700 text-xl font-semibold text-teal-800"

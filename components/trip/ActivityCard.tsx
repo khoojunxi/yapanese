@@ -56,6 +56,7 @@ export interface ActivityCardProps {
   activity: Activity;
   number: number;
   pace: TripPrefs["pace"];
+  city?: string; // for Google Maps search when a place isn't verified
   weather?: HourWeather;
   issues?: HealthIssue[];
   active: boolean;
@@ -70,6 +71,7 @@ export default function ActivityCard({
   activity: a,
   number,
   pace,
+  city,
   weather,
   issues = [],
   active,
@@ -164,7 +166,7 @@ export default function ActivityCard({
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a
-                  href={mapsLink(a.place)}
+                  href={mapsLink(a.place, city)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-12 items-center gap-2 rounded-2xl bg-teal-700 px-5 text-lg font-semibold text-white hover:bg-teal-800"

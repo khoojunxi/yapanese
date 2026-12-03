@@ -283,6 +283,7 @@ export default function TripView({ trip: original, onSave }: { trip: Trip; onSav
                     flash={flashIds.includes(a.id)}
                     replacedTitle={titleOf(a.replacedFrom)}
                     pace={prefs.pace}
+                    city={day.city}
                     onHover={setActiveId}
                     canChange={!locked}
                     onUseBackup={(kind) => commit(chooseBackup(trip, a.id, kind))}
@@ -300,6 +301,9 @@ export default function TripView({ trip: original, onSave }: { trip: Trip; onSav
             })}
             </AnimatePresence>
           </ol>
+          {day.activities.some((a) => a.place.placeId) && (
+            <p className="mt-4 text-sm text-teal-900/60">Place details from Google Maps</p>
+          )}
         </section>
 
         {/* Map (desktop) */}

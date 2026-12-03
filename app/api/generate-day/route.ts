@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { chatJSON, LLMError, LLM_ERROR_TEXT } from "@/lib/llm";
-import { geocodePlace } from "@/lib/apis/nominatim";
+import { findPlace } from "@/lib/apis/googleplaces";
 import { LANG_NAME } from "@/lib/plan";
 import type { Activity, Day, Trip, TripPrefs } from "@/lib/types";
 import { cascade } from "@/lib/planb";
@@ -43,6 +43,7 @@ const RequestBody = z.object({
   city: z.string().min(1).max(120),
   centre: z.object({ lat: z.number(), lon: z.number() }),
   avoid: z.array(z.string().max(140)).max(120).optional(),
+  countryCode: z.string().max(2).optional(),
 });
 
 function systemPrompt(lang: string) {
@@ -121,8 +122,8 @@ export async function POST(request: Request) {
   const used = new Set((b.avoid ?? []).map((n) => n.trim().toLowerCase()));
   const fresh = out.activities.filter((a) => !used.has(a.placeName.trim().toLowerCase()));
   for (const [i, a] of fitToLimit(fresh.length ? fresh : out.activities, b.prefs.maxActivitiesPerDay).entries()) {
-    // Real data checks the facts: confirm the place on OpenStreetMap.
-    const hit = await geocodePlace(a.placeName, b.city, b.centre);
+    // Real data checks the facts: confirm the place with Google Places.
+    const hit = await findPlace(a.placeName, b.city, b.centre, b.countryCode ?? "");
     activities.push({
       id: `d${b.dayIndex + 1}a${i + 1}-${stamp}`,
       title: a.title,
@@ -136,7 +137,7 @@ export async function POST(request: Request) {
             ...(hit.localName ? { localName: hit.localName } : {}),
             ...(hit.localAddress ? { localAddress: hit.localAddress } : {}),
             ...(hit.openingHours ? { openingHours: hit.openingHours } : {}),
-            ...(hit.osmId ? { osmId: hit.osmId } : {}),
+            ...(hit.placeId ? { placeId: hit.placeId } : {}),
           }
         : { name: a.placeName, lat: a.lat, lon: a.lon, verified: false },
       start: a.start,

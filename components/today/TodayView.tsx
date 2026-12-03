@@ -165,7 +165,7 @@ export default function TodayView({ trip: initial, onSave }: { trip: Trip; onSav
 
           <div className="mt-5 grid gap-3">
             <a
-              href={mapsLink(next.place)}
+              href={mapsLink(next.place, day.city)}
               target="_blank"
               rel="noopener noreferrer"
               className={`${bigBtn} bg-teal-700 text-white hover:bg-teal-800 focus:ring-teal-600/30`}
@@ -318,7 +318,9 @@ export default function TodayView({ trip: initial, onSave }: { trip: Trip; onSav
         />
       )}
       {/* After the help card, so "Show driver card" opens on top of it. */}
-      {driverFor && <DriverCard place={driverFor} countryCode={trip.countryCode} onClose={() => setDriverFor(null)} />}
+      {driverFor && (
+        <DriverCard place={driverFor} city={day.city} countryCode={trip.countryCode} onClose={() => setDriverFor(null)} />
+      )}
     </div>
   );
 }
